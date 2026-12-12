@@ -2,6 +2,7 @@ import './ficha.js';
 import './mapa.js';
 import './iniciativa.js';
 import './relogios.js';
+import './livro.js';
 import './mestre.js';
 import { entrarMesa, ultimaMesa, sessao, sessaoDaAba, sairDaMesa } from './api.js';
 import { mostrarInicio } from './inicio.js';

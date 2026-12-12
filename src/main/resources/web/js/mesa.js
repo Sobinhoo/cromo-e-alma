@@ -11,6 +11,12 @@ export function registrarAba(id, rotulo, montar, soMestre = false) {
   abas.push({ id, rotulo, montar, soMestre });
 }
 
+/** Abre uma aba do painel direito (o livro usa para seguir links). */
+let selecionarAba = null;
+export function mostrarAba(id) {
+  if (selecionarAba) selecionarAba(id);
+}
+
 /** Painéis das colunas da esquerda ("iniciativa") e do centro ("mapa"). */
 const paineisColuna = {};
 export function registrarPainel(coluna, montar) {
@@ -103,6 +109,7 @@ export function abrirMesa(raiz, entrada) {
     conteudo.append(p);
     a.montar(p, n => avisarNovo(a.id, n));
   }
+  selecionarAba = id => { if (botoes[id]) selecionar(id); };
   selecionar(entrada && entrada.mestre ? 'chat' : 'ficha');
 
   assinar(v => {
