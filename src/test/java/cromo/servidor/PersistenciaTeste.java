@@ -22,14 +22,14 @@ public final class PersistenciaTeste {
     @Teste
     static void testePersistenciaIdaEVolta() throws Exception {
         Path pasta = Files.createTempDirectory("cromo-teste");
-        Persistencia p = new Persistencia(pasta);
+        ArmazemArquivos p = new ArmazemArquivos(pasta);
         GerenciadorMesas g = new GerenciadorMesas(p, C, new DadosAleatorios());
         Mesa m = g.criar("Noite em Watson", "neon");
         Jogador a = g.entrar(m.codigo, "Kai Ñandú", null, null);
         g.aplicar(m.codigo, a.token(), Map.of("tipo", "ficha.criar"));
         g.aplicar(m.codigo, a.token(), Map.of("tipo", "chat", "texto", "Choom, çà va?"));
         g.salvarTudo();
-        List<Mesa> lidas = new Persistencia(pasta).carregarTodas();
+        List<Mesa> lidas = new ArmazemArquivos(pasta).carregarTodas();
         Afirmar.igual(1, lidas.size(), "uma mesa");
         Afirmar.igual(Json.escrever(m.paraMapa()), Json.escrever(lidas.get(0).paraMapa()), "mesmo estado");
         Afirmar.verdade(!Files.exists(pasta.resolve(m.codigo + ".json.tmp")), "sem temporário");
@@ -39,7 +39,7 @@ public final class PersistenciaTeste {
     @Teste
     static void testeArquivoCorrompidoIgnorado() throws Exception {
         Path pasta = Files.createTempDirectory("cromo-teste");
-        Persistencia p = new Persistencia(pasta);
+        ArmazemArquivos p = new ArmazemArquivos(pasta);
         p.salvar(new Mesa("AAAAAA", "Boa", "x"));
         Files.writeString(pasta.resolve("lixo.json"), "{ isto não é json", StandardCharsets.UTF_8);
         List<Mesa> lidas = p.carregarTodas();
@@ -50,7 +50,7 @@ public final class PersistenciaTeste {
     @Teste
     static void testeCodigoUnico() throws Exception {
         Path pasta = Files.createTempDirectory("cromo-teste");
-        GerenciadorMesas g = new GerenciadorMesas(new Persistencia(pasta), C, new DadosAleatorios());
+        GerenciadorMesas g = new GerenciadorMesas(new ArmazemArquivos(pasta), C, new DadosAleatorios());
         Set<String> codigos = new HashSet<>();
         for (int i = 0; i < 200; i++) {
             String c = g.criar("M" + i, "s").codigo;
@@ -66,7 +66,7 @@ public final class PersistenciaTeste {
     @Teste
     static void testeGerenciadorNotificaETokenInvalido() throws Exception {
         Path pasta = Files.createTempDirectory("cromo-teste");
-        GerenciadorMesas g = new GerenciadorMesas(new Persistencia(pasta), C, new DadosAleatorios());
+        GerenciadorMesas g = new GerenciadorMesas(new ArmazemArquivos(pasta), C, new DadosAleatorios());
         AtomicInteger avisos = new AtomicInteger();
         g.aoMudar((mesa, versao) -> avisos.incrementAndGet());
         Mesa m = g.criar("Teste", "neon");

@@ -24,7 +24,8 @@ public final class GerenciadorMesas {
     static final String ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     private static final SecureRandom ALEATORIO = new SecureRandom();
 
-    private final Persistencia persistencia;
+    private final Armazem persistencia;
+    private volatile boolean carregado;
     private final Catalogo catalogo;
     private final Dados dados;
     private final Map<String, Mesa> mesas = new ConcurrentHashMap<>();
@@ -36,12 +37,43 @@ public final class GerenciadorMesas {
         return t;
     });
 
-    public GerenciadorMesas(Persistencia persistencia, Catalogo catalogo, Dados dados) {
+    public GerenciadorMesas(Armazem persistencia, Catalogo catalogo, Dados dados) {
         this.persistencia = persistencia;
         this.catalogo = catalogo;
         this.dados = dados;
-        for (Mesa m : persistencia.carregarTodas()) {
-            mesas.put(m.codigo, m);
+        if (!tentarCarregarAgora()) {
+            agenda.scheduleWithFixedDelay(() -> {
+                if (!carregado) {
+                    tentarCarregarAgora();
+                }
+            }, 10, 10, TimeUnit.SECONDS);
+        }
+    }
+
+    /** Uma tentativa de ler as mesas guardadas. Sem ela, o servidor não cria nem abre mesas. */
+    synchronized boolean tentarCarregarAgora() {
+        if (carregado) {
+            return true;
+        }
+        try {
+            for (Mesa m : persistencia.carregarTodas()) {
+                mesas.putIfAbsent(m.codigo, m);
+            }
+            carregado = true;
+            return true;
+        } catch (RuntimeException e) {
+            System.err.println("Aviso: não consegui ler as mesas guardadas (" + e.getMessage() + "); tento de novo em 10 s.");
+            return false;
+        }
+    }
+
+    public boolean carregado() {
+        return carregado;
+    }
+
+    private void exigirCarregado() {
+        if (!carregado) {
+            throw new IndisponivelException();
         }
     }
 
@@ -54,6 +86,7 @@ public final class GerenciadorMesas {
     }
 
     public synchronized Mesa criar(String nome, String senha) {
+        exigirCarregado();
         if (senha == null || senha.isBlank()) {
             throw new AcaoNegada("Defina uma senha de mestre");
         }
@@ -83,6 +116,7 @@ public final class GerenciadorMesas {
     }
 
     public Jogador entrar(String codigo, String nome, String token, String senha) {
+        exigirCarregado();
         Mesa m = exigir(codigo);
         Jogador j = m.entrar(nome, token, senha);
         agendarSalvamento(m);

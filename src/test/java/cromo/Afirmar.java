@@ -25,12 +25,12 @@ public final class Afirmar {
         }
     }
 
-    public static void lanca(Class<? extends Throwable> tipo, Runnable acao, String msg) {
+    public static <T extends Throwable> T lanca(Class<T> tipo, Runnable acao, String msg) {
         try {
             acao.run();
         } catch (Throwable t) {
             if (tipo.isInstance(t)) {
-                return;
+                return tipo.cast(t);
             }
             throw new Falha(msg + " — esperava " + tipo.getSimpleName() + " mas veio " + t);
         }

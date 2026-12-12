@@ -46,6 +46,10 @@ public final class ApiHandler implements HttpHandler {
         String[] partes = ex.getRequestURI().getPath().replaceAll("/+$", "").split("/");
         // partes: "", "api", ...
         try {
+            if (partes.length == 3 && partes[2].equals("ping") && metodo.equals("GET")) {
+                responder(ex, 200, "{\"ok\":true,\"carregado\":" + gerenciador.carregado() + "}");
+                return;
+            }
             if (partes.length == 3 && partes[2].equals("catalogo") && metodo.equals("GET")) {
                 responder(ex, 200, catalogoJson);
                 return;
@@ -64,6 +68,9 @@ public final class ApiHandler implements HttpHandler {
                 return;
             }
             if (partes.length == 5 && partes[2].equals("mesas")) {
+                if (!gerenciador.carregado()) {
+                    throw new IndisponivelException();
+                }
                 String codigo = partes[3];
                 Mesa mesa = gerenciador.obter(codigo).orElseThrow(() -> new ErroHttp(404, "Mesa não encontrada"));
                 switch (partes[4] + " " + metodo) {
@@ -104,6 +111,8 @@ public final class ApiHandler implements HttpHandler {
                 return;
             }
             throw new ErroHttp(404, "Rota não encontrada");
+        } catch (IndisponivelException e) {
+            erro(ex, 503, e.getMessage());
         } catch (ErroHttp e) {
             erro(ex, e.status, e.getMessage());
         } catch (Json.ErroJson e) {

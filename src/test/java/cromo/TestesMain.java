@@ -25,6 +25,7 @@ public final class TestesMain {
         cromo.mesa.MapaTeste.class,
         cromo.mesa.MestreTeste.class,
         cromo.servidor.PersistenciaTeste.class,
+        cromo.servidor.ArmazemTeste.class,
         cromo.servidor.ServidorTeste.class,
     };
 

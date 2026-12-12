@@ -14,10 +14,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Grava cada mesa em {pasta}/{codigo}.json com troca atômica do arquivo. */
-public final class Persistencia {
+public final class ArmazemArquivos implements Armazem {
     private final Path pasta;
 
-    public Persistencia(Path pasta) {
+    public ArmazemArquivos(Path pasta) {
         this.pasta = pasta;
     }
 
@@ -25,6 +25,12 @@ public final class Persistencia {
         return pasta;
     }
 
+    @Override
+    public String descricao() {
+        return "arquivos em " + pasta.toAbsolutePath();
+    }
+
+    @Override
     public void salvar(Mesa mesa) {
         String json;
         synchronized (mesa) {
@@ -45,6 +51,7 @@ public final class Persistencia {
         }
     }
 
+    @Override
     public List<Mesa> carregarTodas() {
         List<Mesa> mesas = new ArrayList<>();
         if (!Files.isDirectory(pasta)) {

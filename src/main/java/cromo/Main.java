@@ -3,7 +3,7 @@ package cromo;
 import cromo.regras.Catalogo;
 import cromo.regras.DadosAleatorios;
 import cromo.servidor.GerenciadorMesas;
-import cromo.servidor.Persistencia;
+import cromo.servidor.ArmazemArquivos;
 import cromo.servidor.Servidor;
 import java.io.PrintStream;
 import java.net.Inet4Address;
@@ -38,8 +38,9 @@ public final class Main {
         out.println(" RED nem à R. Talsorian Games. Todas as regras são originais.");
         out.println("==================================================================");
         Catalogo catalogo = Catalogo.carregar();
-        GerenciadorMesas g = new GerenciadorMesas(new Persistencia(Path.of(dados, "mesas")), catalogo,
-                new DadosAleatorios());
+        ArmazemArquivos armazem = new ArmazemArquivos(Path.of(dados, "mesas"));
+        out.println("Mesas guardadas em: " + armazem.descricao());
+        GerenciadorMesas g = new GerenciadorMesas(armazem, catalogo, new DadosAleatorios());
         Servidor s = new Servidor(porta, g, catalogo);
         s.iniciar();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {

@@ -31,8 +31,11 @@ public final class ServidorTeste {
     }
 
     static Ambiente subir() throws Exception {
-        GerenciadorMesas g = new GerenciadorMesas(new Persistencia(Files.createTempDirectory("cromo-srv")), C,
-                new DadosAleatorios());
+        return subir(new ArmazemArquivos(Files.createTempDirectory("cromo-srv")));
+    }
+
+    static Ambiente subir(Armazem armazem) throws Exception {
+        GerenciadorMesas g = new GerenciadorMesas(armazem, C, new DadosAleatorios());
         Servidor s = new Servidor(0, g, C);
         s.iniciar();
         return new Ambiente(s, g, "http://localhost:" + s.portaReal());
@@ -183,6 +186,22 @@ public final class ServidorTeste {
             Afirmar.igual(404, get(a.base() + "/../build.ps1").statusCode(), "traversal");
             Afirmar.igual(404, get(a.base() + "/%2e%2e/cromo/Main.class").statusCode(), "traversal codificado");
             Afirmar.igual(404, get(a.base() + "/nao-existe.js").statusCode(), "inexistente");
+        } finally {
+            a.parar();
+        }
+    }
+
+    @Teste
+    static void testePingRespondeMesmoSemCarregar() throws Exception {
+        Ambiente a = subir(new ArmazemTeste.ArmazemFalso(Integer.MAX_VALUE));
+        try {
+            HttpResponse<String> p = get(a.base() + "/api/ping");
+            Afirmar.igual(200, p.statusCode(), "ping");
+            Afirmar.verdade(!Json.logico(json(p), "carregado", true), "carregado false");
+            HttpResponse<String> r = post(a.base() + "/api/mesas", "{\"nome\":\"N\",\"senhaMestre\":\"s\"}");
+            Afirmar.igual(503, r.statusCode(), "503");
+            Afirmar.igual("O arquivo de mesas está fora do ar. Se durar, reative o projeto no painel do Supabase.",
+                    Json.texto(json(r), "erro", ""), "mensagem");
         } finally {
             a.parar();
         }
