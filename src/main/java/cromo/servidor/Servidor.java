@@ -34,7 +34,7 @@ public final class Servidor {
         gerenciador.aoMudar((mesa, versao) -> canais.notificar(mesa));
         executor = Executors.newVirtualThreadPerTaskExecutor();
         http.setExecutor(executor);
-        http.createContext("/api/", new ApiHandler(gerenciador, canais, catalogo));
+        http.createContext("/api/", new ApiHandler(gerenciador, canais, catalogo, "1".equals(System.getenv("CONFIAR_PROXY"))));
         http.createContext("/", new ArquivosEstaticos());
         http.start();
     }

@@ -52,7 +52,10 @@ public final class AcoesTeste {
     static void testeSenhaFazMestre() {
         Mesa m = new Mesa("ABC234", "Teste", "neon");
         Afirmar.verdade(m.entrar("Mestra", null, "neon").mestre(), "senha certa");
-        Afirmar.verdade(!m.entrar("Intruso", null, "x").mestre(), "senha errada");
+        int antes = m.jogadores.size();
+        Afirmar.igual("Senha de mestre errada", Afirmar.lanca(AcaoNegada.class, () -> m.entrar("Intruso", null, "x"), "senha errada").getMessage(), "mensagem");
+        Afirmar.igual(antes, m.jogadores.size(), "senha errada não cria jogador");
+        Afirmar.verdade(!m.entrar("Kai", null, null).mestre(), "sem senha é jogador");
         Afirmar.verdade(m.verificarSenha("neon"), "verifica");
         Afirmar.verdade(!m.verificarSenha("Neon"), "diferencia maiúsculas");
     }
@@ -212,7 +215,8 @@ public final class AcoesTeste {
         String visao = Json.escrever(Visao.para(m, a.id(), C));
         Afirmar.verdade(!visao.contains("senhaHash"), "sem senhaHash");
         Afirmar.verdade(!visao.contains(m.senhaHash), "sem hash");
-        Afirmar.verdade(!visao.contains(m.sal), "sem sal");
+        Afirmar.verdade(m.sal.isEmpty() || !visao.contains(m.sal), "sem sal");
+        Afirmar.verdade(!visao.contains("pbkdf2"), "sem pedaço do hash");
         Afirmar.verdade(!visao.contains(a.token()), "sem token próprio");
         Afirmar.verdade(!visao.contains(mestre.token()), "sem token do mestre");
         Afirmar.verdade(visao.contains("\"derivados\""), "fichas com derivados");

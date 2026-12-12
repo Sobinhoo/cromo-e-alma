@@ -23,6 +23,10 @@ import java.util.function.BiConsumer;
 public final class GerenciadorMesas {
     static final String ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     private static final SecureRandom ALEATORIO = new SecureRandom();
+    static final int MAXIMO_MESAS = 300;
+
+    private final Limitador limiteCriacao = new Limitador(10, java.time.Duration.ofHours(1));
+    private final Limitador limiteSenha = new Limitador(5, java.time.Duration.ofMinutes(1));
 
     private final Armazem persistencia;
     private volatile boolean carregado;
@@ -85,10 +89,21 @@ public final class GerenciadorMesas {
         return mesas.size();
     }
 
-    public synchronized Mesa criar(String nome, String senha) {
+    public Mesa criar(String nome, String senha) {
+        return criar(nome, senha, null);
+    }
+
+    /** Cria uma mesa; limita a 10 por hora por IP (ip null = uso interno, sem limite) e a 300 no servidor. */
+    public synchronized Mesa criar(String nome, String senha, String ip) {
         exigirCarregado();
+        if (mesas.size() >= MAXIMO_MESAS) {
+            throw new AcaoNegada("Limite de mesas deste servidor atingido");
+        }
         if (senha == null || senha.isBlank()) {
             throw new AcaoNegada("Defina uma senha de mestre");
+        }
+        if (ip != null && !limiteCriacao.permitir(ip)) {
+            throw new LimiteException("Muitas mesas criadas daqui. Espere uma hora.");
         }
         String codigo;
         do {
@@ -116,9 +131,27 @@ public final class GerenciadorMesas {
     }
 
     public Jogador entrar(String codigo, String nome, String token, String senha) {
+        return entrar(codigo, nome, token, senha, null);
+    }
+
+    /** Entra na mesa; com senha de mestre, 5 erros por minuto por IP e mesa bloqueiam novas tentativas. */
+    public Jogador entrar(String codigo, String nome, String token, String senha, String ip) {
         exigirCarregado();
         Mesa m = exigir(codigo);
-        Jogador j = m.entrar(nome, token, senha);
+        boolean comSenha = ip != null && senha != null && !senha.isEmpty();
+        String chave = ip + "|" + m.codigo;
+        if (comSenha && limiteSenha.bloqueado(chave)) {
+            throw new LimiteException("Muitas tentativas. Espere um minuto.");
+        }
+        Jogador j;
+        try {
+            j = m.entrar(nome, token, senha);
+        } catch (AcaoNegada e) {
+            if (comSenha) {
+                limiteSenha.registrar(chave);
+            }
+            throw e;
+        }
         agendarSalvamento(m);
         avisar(m);
         return j;

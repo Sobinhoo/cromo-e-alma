@@ -49,35 +49,34 @@ public final class Mesa {
     public Mesa(String codigo, String nome, String senhaMestre) {
         this.codigo = codigo;
         this.nome = nome == null || nome.isBlank() ? "Mesa sem nome" : limitar(nome.strip(), 60);
-        byte[] s = new byte[16];
-        ALEATORIO.nextBytes(s);
-        this.sal = HexFormat.of().formatHex(s);
-        this.senhaHash = hash(sal, senhaMestre == null ? "" : senhaMestre);
+        this.sal = "";
+        this.senhaHash = Senhas.gerarHash(senhaMestre == null ? "" : senhaMestre);
     }
 
     private Mesa() {
     }
 
-    static String hash(String sal, String senha) {
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            return HexFormat.of().formatHex(md.digest((sal + senha).getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
-    public boolean verificarSenha(String senha) {
+    /** Confere a senha; um acerto num hash da v1 troca o hash para PBKDF2. */
+    public synchronized boolean verificarSenha(String senha) {
         if (senha == null || senha.isEmpty()) {
             return false;
         }
-        return MessageDigest.isEqual(hash(sal, senha).getBytes(StandardCharsets.UTF_8),
-                senhaHash.getBytes(StandardCharsets.UTF_8));
+        if (!Senhas.conferir(senhaHash, sal, senha)) {
+            return false;
+        }
+        if (Senhas.ehLegado(senhaHash)) {
+            senhaHash = Senhas.gerarHash(senha);
+            sal = "";
+        }
+        return true;
     }
 
     /** Entra ou volta: um token conhecido devolve o mesmo jogador; a senha certa faz a pessoa mestre. */
     public synchronized Jogador entrar(String nomeJogador, String token, String senha) {
         boolean ehMestre = verificarSenha(senha);
+        if (!ehMestre && senha != null && !senha.isEmpty()) {
+            throw new AcaoNegada("Senha de mestre errada");
+        }
         if (token != null && !token.isBlank()) {
             for (Jogador j : jogadores.values()) {
                 if (j.token().equals(token)) {

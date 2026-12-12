@@ -23,6 +23,7 @@ public final class ApiHandler implements HttpHandler {
     private final GerenciadorMesas gerenciador;
     private final CanaisSse canais;
     private final String catalogoJson;
+    private final boolean confiarProxy;
 
     /** Erro com status HTTP. */
     static final class ErroHttp extends RuntimeException {
@@ -34,7 +35,8 @@ public final class ApiHandler implements HttpHandler {
         }
     }
 
-    public ApiHandler(GerenciadorMesas gerenciador, CanaisSse canais, Catalogo catalogo) {
+    public ApiHandler(GerenciadorMesas gerenciador, CanaisSse canais, Catalogo catalogo, boolean confiarProxy) {
+        this.confiarProxy = confiarProxy;
         this.gerenciador = gerenciador;
         this.canais = canais;
         this.catalogoJson = Json.escrever(catalogo.paraMapa());
@@ -56,7 +58,7 @@ public final class ApiHandler implements HttpHandler {
             }
             if (partes.length == 3 && partes[2].equals("mesas") && metodo.equals("POST")) {
                 Map<String, Object> corpo = corpo(ex);
-                Mesa m = gerenciador.criar(Json.texto(corpo, "nome", ""), exigir(corpo, "senhaMestre"));
+                Mesa m = gerenciador.criar(Json.texto(corpo, "nome", ""), exigir(corpo, "senhaMestre"), ipDoCliente(ex, confiarProxy));
                 Jogador j = gerenciador.entrar(m.codigo, Json.texto(corpo, "nomeJogador", "Mestre"), null,
                         exigir(corpo, "senhaMestre"));
                 Map<String, Object> r = new LinkedHashMap<>();
@@ -78,7 +80,8 @@ public final class ApiHandler implements HttpHandler {
                         Map<String, Object> corpo = corpo(ex);
                         String token = corpo.get("token") == null ? null : Json.texto(corpo, "token", null);
                         String senha = corpo.get("senhaMestre") == null ? null : Json.texto(corpo, "senhaMestre", null);
-                        Jogador j = gerenciador.entrar(mesa.codigo, Json.texto(corpo, "nome", ""), token, senha);
+                        Jogador j = gerenciador.entrar(mesa.codigo, Json.texto(corpo, "nome", ""), token, senha,
+                                ipDoCliente(ex, confiarProxy));
                         Map<String, Object> r = new LinkedHashMap<>();
                         r.put("codigo", mesa.codigo);
                         r.put("token", j.token());
@@ -111,6 +114,8 @@ public final class ApiHandler implements HttpHandler {
                 return;
             }
             throw new ErroHttp(404, "Rota não encontrada");
+        } catch (LimiteException e) {
+            erro(ex, 429, e.getMessage());
         } catch (IndisponivelException e) {
             erro(ex, 503, e.getMessage());
         } catch (ErroHttp e) {
@@ -123,6 +128,17 @@ public final class ApiHandler implements HttpHandler {
             System.err.println("Erro inesperado em " + ex.getRequestURI() + ": " + e);
             erro(ex, 400, "Pedido inválido: " + e.getMessage());
         }
+    }
+
+    /** Atrás do proxy do Render, o IP real vem no primeiro item de X-Forwarded-For. */
+    static String ipDoCliente(HttpExchange ex, boolean confiarProxy) {
+        if (confiarProxy) {
+            String xff = ex.getRequestHeaders().getFirst("X-Forwarded-For");
+            if (xff != null && !xff.isBlank()) {
+                return xff.split(",")[0].strip();
+            }
+        }
+        return ex.getRemoteAddress().getAddress().getHostAddress();
     }
 
     private static Map<String, Object> corpo(HttpExchange ex) throws IOException {

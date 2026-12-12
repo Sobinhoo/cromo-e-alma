@@ -206,4 +206,64 @@ public final class ServidorTeste {
             a.parar();
         }
     }
+
+    static String criarMesa(Ambiente a) throws Exception {
+        HttpResponse<String> c = post(a.base() + "/api/mesas", "{\"nome\":\"N\",\"senhaMestre\":\"neon\",\"nomeJogador\":\"M\"}");
+        Afirmar.igual(200, c.statusCode(), "criar: " + c.body());
+        return Json.texto(json(c), "codigo", "");
+    }
+
+    @Teste
+    static void testeSenhaErradaDa403ESextaDa429() throws Exception {
+        Ambiente a = subir();
+        try {
+            String codigo = criarMesa(a);
+            for (int i = 0; i < 5; i++) {
+                HttpResponse<String> r = post(a.base() + "/api/mesas/" + codigo + "/entrar", "{\"nome\":\"X\",\"senhaMestre\":\"errada\"}");
+                Afirmar.igual(403, r.statusCode(), "tentativa " + (i + 1));
+                Afirmar.igual("Senha de mestre errada", Json.texto(json(r), "erro", ""), "mensagem");
+            }
+            HttpResponse<String> r = post(a.base() + "/api/mesas/" + codigo + "/entrar", "{\"nome\":\"X\",\"senhaMestre\":\"neon\"}");
+            Afirmar.igual(429, r.statusCode(), "sexta bloqueada mesmo certa");
+            Afirmar.igual("Muitas tentativas. Espere um minuto.", Json.texto(json(r), "erro", ""), "mensagem 429");
+        } finally {
+            a.parar();
+        }
+    }
+
+    @Teste
+    static void testeMuitasEntradasDoMesmoIpPassam() throws Exception {
+        Ambiente a = subir();
+        try {
+            String codigo = criarMesa(a);
+            String token = "";
+            for (int i = 0; i < 30; i++) {
+                HttpResponse<String> r = post(a.base() + "/api/mesas/" + codigo + "/entrar", "{\"nome\":\"J" + i + "\"}");
+                Afirmar.igual(200, r.statusCode(), "entrada " + i);
+                token = Json.texto(json(r), "token", "");
+            }
+            for (int i = 0; i < 30; i++) {
+                HttpResponse<String> r = post(a.base() + "/api/mesas/" + codigo + "/acao", "{\"token\":\"" + token
+                        + "\",\"acao\":{\"tipo\":\"chat\",\"texto\":\"oi\"}}");
+                Afirmar.igual(200, r.statusCode(), "ação " + i + ": " + r.body());
+            }
+        } finally {
+            a.parar();
+        }
+    }
+
+    @Teste
+    static void testeLimiteDeCriacaoPorIp() throws Exception {
+        Ambiente a = subir();
+        try {
+            for (int i = 0; i < 10; i++) {
+                criarMesa(a);
+            }
+            HttpResponse<String> r = post(a.base() + "/api/mesas", "{\"nome\":\"N\",\"senhaMestre\":\"s\"}");
+            Afirmar.igual(429, r.statusCode(), "11ª bloqueada");
+            Afirmar.igual("Muitas mesas criadas daqui. Espere uma hora.", Json.texto(json(r), "erro", ""), "mensagem");
+        } finally {
+            a.parar();
+        }
+    }
 }
