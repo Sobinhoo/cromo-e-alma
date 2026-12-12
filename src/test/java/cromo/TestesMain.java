@@ -22,6 +22,7 @@ public final class TestesMain {
         cromo.regras.NetrunningTeste.class,
         cromo.mesa.AcoesTeste.class,
         cromo.servidor.PersistenciaTeste.class,
+        cromo.servidor.ServidorTeste.class,
     };
 
     public static void main(String[] args) {

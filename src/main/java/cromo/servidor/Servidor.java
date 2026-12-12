@@ -1,0 +1,57 @@
+package cromo.servidor;
+
+import com.sun.net.httpserver.HttpServer;
+import cromo.regras.Catalogo;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.InetSocketAddress;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** Servidor HTTP da mesa: API, tempo real e arquivos do navegador. */
+public final class Servidor {
+    private final int porta;
+    private final GerenciadorMesas gerenciador;
+    private final Catalogo catalogo;
+    private HttpServer http;
+    private ExecutorService executor;
+    private CanaisSse canais;
+
+    public Servidor(int porta, GerenciadorMesas gerenciador, Catalogo catalogo) {
+        this.porta = porta;
+        this.gerenciador = gerenciador;
+        this.catalogo = catalogo;
+    }
+
+    public void iniciar() {
+        try {
+            http = HttpServer.create(new InetSocketAddress(porta), 0);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Não consegui abrir a porta " + porta
+                    + ". Outro programa está usando? Tente --porta 7078.", e);
+        }
+        canais = new CanaisSse(catalogo);
+        gerenciador.aoMudar((mesa, versao) -> canais.notificar(mesa));
+        executor = Executors.newVirtualThreadPerTaskExecutor();
+        http.setExecutor(executor);
+        http.createContext("/api/", new ApiHandler(gerenciador, canais, catalogo));
+        http.createContext("/", new ArquivosEstaticos());
+        http.start();
+    }
+
+    public int portaReal() {
+        return http.getAddress().getPort();
+    }
+
+    public void parar() {
+        if (canais != null) {
+            canais.fechar();
+        }
+        if (http != null) {
+            http.stop(0);
+        }
+        if (executor != null) {
+            executor.shutdownNow();
+        }
+    }
+}
