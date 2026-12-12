@@ -71,6 +71,9 @@ public final class Acoes {
                 Map<String, Object> dadosFicha = new LinkedHashMap<>(Json.mapa(a, "ficha"));
                 dadosFicha.remove("id");
                 dadosFicha.remove("donoId");
+                if (!j.mestre()) {
+                    dadosFicha.remove("reputacao");
+                }
                 f.atualizarDe(dadosFicha);
                 f.limitar();
             }

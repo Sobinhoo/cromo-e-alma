@@ -36,6 +36,8 @@ public final class Ficha {
     public String estiloVida = "Cápsula";
     public String planoTrauma = "";
     public String notas = "";
+    /** Reputação com facções, de -3 a +3 (0 não é guardado). Só o mestre altera. */
+    public final Map<String, Integer> reputacao = new java.util.TreeMap<>();
     /** Último dano sofrido, para a Adrenalina poder reduzi-lo. */
     public int ultimoDano;
 
@@ -81,6 +83,9 @@ public final class Ficha {
         cred = faixa(cred, 0, 10);
         eddies = Math.max(0, eddies);
         ultimoDano = Math.max(0, ultimoDano);
+        reputacao.replaceAll((k, v) -> faixa(v, -3, 3));
+        reputacao.values().removeIf(v -> v == 0);
+        reputacao.keySet().removeIf(k -> k == null || k.isBlank() || k.length() > 40);
     }
 
     private static int faixa(int v, int min, int max) {
@@ -123,6 +128,7 @@ public final class Ficha {
         m.put("eddies", eddies);
         m.put("estiloVida", estiloVida);
         m.put("planoTrauma", planoTrauma);
+        m.put("reputacao", new java.util.LinkedHashMap<String, Object>(reputacao));
         m.put("notas", notas);
         m.put("ultimoDano", ultimoDano);
         return m;
@@ -190,6 +196,14 @@ public final class Ficha {
         if (m.containsKey("estiloVida")) estiloVida = Json.texto(m, "estiloVida", estiloVida);
         if (m.containsKey("planoTrauma")) planoTrauma = Json.texto(m, "planoTrauma", planoTrauma);
         if (m.containsKey("notas")) notas = Json.texto(m, "notas", notas);
+        if (m.containsKey("reputacao")) {
+            reputacao.clear();
+            Json.mapa(m, "reputacao").forEach((k, v) -> {
+                if (v instanceof Number n) {
+                    reputacao.put(k, n.intValue());
+                }
+            });
+        }
         ultimoDano = Json.inteiro(m, "ultimoDano", ultimoDano);
     }
 

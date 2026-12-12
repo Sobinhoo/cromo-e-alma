@@ -19,6 +19,19 @@ public final class FichaTeste {
     }
 
     @Teste
+    static void testeReputacaoLimitadaEIdaEVolta() {
+        Ficha f = new Ficha();
+        f.atualizarDe(Map.of("reputacao", Map.of("Valentinos", 5, "Arasaka", -9, "Maelstrom", 0)));
+        f.limitar();
+        Afirmar.igual(3, f.reputacao.get("Valentinos"), "teto +3");
+        Afirmar.igual(-3, f.reputacao.get("Arasaka"), "piso -3");
+        Afirmar.verdade(!f.reputacao.containsKey("Maelstrom"), "neutro (0) não fica guardado");
+        Ficha g = new Ficha();
+        g.atualizarDe(Json.comoMapa(Json.ler(Json.escrever(f.paraMapa()))));
+        Afirmar.igual(f.reputacao, g.reputacao, "ida e volta");
+    }
+
+    @Teste
     static void testeIdaEVoltaMapa() {
         Ficha f = new Ficha();
         f.id = "f1";

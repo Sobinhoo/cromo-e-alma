@@ -186,6 +186,20 @@ public final class MestreTeste {
     }
 
     @Teste
+    static void testeSoOMestreMudaReputacao() {
+        Mesa m = new Mesa("REP234", "Rep", "neon");
+        Jogador mestre = m.entrar("Mestra", null, "neon");
+        Jogador ana = m.entrar("Ana", null, null);
+        ap(m, ana, acao("tipo", "ficha.criar"));
+        Ficha f = AcoesTeste.fichaDe(m, ana.id());
+        ap(m, ana, acao("tipo", "ficha.atualizar", "fichaId", f.id, "ficha", Map.of("reputacao", Map.of("Arasaka", 3), "notas", "oi")));
+        Afirmar.verdade(f.reputacao.isEmpty(), "jogador não mexe na própria reputação");
+        Afirmar.igual("oi", f.notas, "o resto da atualização vale");
+        ap(m, mestre, acao("tipo", "ficha.atualizar", "fichaId", f.id, "ficha", Map.of("reputacao", Map.of("Arasaka", -2))));
+        Afirmar.igual(-2, f.reputacao.get("Arasaka"), "mestre ajusta");
+    }
+
+    @Teste
     static void testeCalorECred() {
         Mesa m = new Mesa("CAL234", "Calor", "neon");
         Jogador mestre = m.entrar("Mestra", null, "neon");

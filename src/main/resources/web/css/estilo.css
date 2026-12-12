@@ -462,3 +462,11 @@ input.curto { width: 4.2rem; }
 .resultados-busca { list-style: none; padding: 0; display: grid; gap: .6rem; }
 .resultados-busca p { margin: .1rem 0 0; color: var(--apagado); font-size: .88rem; }
 @media (max-width: 700px) { .livro-corpo { grid-template-columns: 1fr; } .livro-sumario { max-height: 9rem; border-right: 0; border-bottom: 1px solid var(--linha); } }
+
+/* Reputação */
+.lista-reputacao { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.lista-reputacao li { display: flex; align-items: center; gap: .6rem; }
+.lista-reputacao li > span:first-child { flex: 1; }
+.lista-reputacao .linha-acoes { margin-top: 0; }
+.rep-boa .num { color: var(--ok); }
+.rep-ruim .num { color: var(--perigo); }

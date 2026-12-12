@@ -183,6 +183,20 @@ function arquivos(f, ed) {
         : el('p', { class: 'vazio' }, 'Nenhuma gravação de braindance na mesa.')));
 }
 
+// ---------------------------------------------------------------- Trauma Team
+
+let ultimoLocal = 'Watson';
+/** Onde a equipe está decide se a Trauma Team vem (Dogtown e Badlands: não vem). */
+function chamarTrauma(f, cat) {
+  const local = el('select', { 'aria-label': 'Onde vocês estão' },
+    cat.gigs.distritos.map(d => el('option', { selected: d === ultimoLocal }, d)));
+  local.addEventListener('change', () => { ultimoLocal = local.value; });
+  return el('div', { class: 'form-inline' },
+    el('span', {}, 'Onde vocês estão:'), local,
+    el('button', { class: 'botao fino perigo', type: 'button',
+      onclick: () => acao({ tipo: 'trauma.chamar', fichaId: f.id, local: local.value }) }, 'Chamar a Trauma Team'));
+}
+
 // ---------------------------------------------------------------- Principal
 
 function principal(f, d, cat, ed) {
@@ -233,7 +247,8 @@ function principal(f, d, cat, ed) {
     trilha, controlesDano,
     el('label', { class: 'campo inline' }, el('span', {}, 'Plano da Trauma Team'),
       el('select', { disabled: !ed, onchange: e => salvar(f.id, { planoTrauma: e.target.value }) },
-        ['', 'Prata', 'Ouro', 'Platina'].map(p => el('option', { value: p, selected: f.planoTrauma === p }, p || 'Nenhum'))))));
+        ['', 'Prata', 'Ouro', 'Platina'].map(p => el('option', { value: p, selected: f.planoTrauma === p }, p || 'Nenhum')))),
+    ed && f.planoTrauma ? chamarTrauma(f, cat) : null));
 
   // Ruído
   const ruido = el('div', { class: 'trilha-ruido', 'aria-label': `Ruído ${d.ruidoEfetivo} de 10, base ${d.ruidoBase}` });
@@ -274,7 +289,34 @@ function principal(f, d, cat, ed) {
       return el('li', {}, el('strong', {}, t ? t.nome : id), t ? ` (${t.tier}): ${t.efeito}` : '');
     })) : el('p', { class: 'vazio' }, 'Nenhum talento.'),
     ed ? formTalento(f, cat) : null));
+  frag.append(blocoReputacao(f, cat));
   return frag;
+}
+
+// Facções que fazem sentido para reputação (ciberpsicopatas e drones não guardam rancor).
+const SEM_REPUTACAO = ['Ciberpsicopatas', 'Drones e Mechs'];
+
+/** Reputação de -3 a +3 por facção. Todo mundo vê; só o mestre muda. */
+function blocoReputacao(f, cat) {
+  const mestre = obter().eu && obter().eu.mestre;
+  const faccoes = [...new Set(cat.ameacas.map(a => a.faccao))].filter(x => !SEM_REPUTACAO.includes(x));
+  const mudar = (faccao, delta) => {
+    const r = { ...f.reputacao };
+    r[faccao] = Math.max(-3, Math.min(3, (r[faccao] || 0) + delta));
+    acao({ tipo: 'ficha.atualizar', fichaId: f.id, ficha: { reputacao: r } });
+  };
+  const sinal = n => (n > 0 ? '+' + n : String(n));
+  const linhas = Object.entries(f.reputacao || {}).map(([fac, n]) => el('li', { class: n > 0 ? 'rep-boa' : 'rep-ruim' },
+    el('span', {}, fac), el('b', { class: 'num' }, sinal(n)),
+    mestre ? el('span', { class: 'linha-acoes' },
+      el('button', { class: 'botao fino', type: 'button', 'aria-label': 'Piorar com ' + fac, onclick: () => mudar(fac, -1) }, '−'),
+      el('button', { class: 'botao fino', type: 'button', 'aria-label': 'Melhorar com ' + fac, onclick: () => mudar(fac, 1) }, '+')) : null));
+  const escolha = el('select', { 'aria-label': 'Facção' }, faccoes.map(x => el('option', {}, x)));
+  return el('section', { class: 'bloco' }, el('h3', {}, 'Reputação ', el('small', {}, 'de −3 a +3')),
+    linhas.length ? el('ul', { class: 'lista-reputacao' }, linhas) : el('p', { class: 'vazio' }, 'Nenhuma facção conhece este personagem ainda.'),
+    mestre ? el('div', { class: 'form-inline' }, escolha,
+      el('button', { class: 'botao fino', type: 'button', onclick: () => mudar(escolha.value, -1) }, '−1'),
+      el('button', { class: 'botao fino', type: 'button', onclick: () => mudar(escolha.value, 1) }, '+1')) : null);
 }
 
 function botaoXp(f, tipo, alvo, novo) {

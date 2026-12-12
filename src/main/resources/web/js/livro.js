@@ -47,8 +47,10 @@ export function montarLivro(alvo) {
 
   // Em tela cheia o livro sai do painel (o recorte chanfrado do painel cortaria tudo) e volta depois.
   const alternarCheia = ligar => {
+    const posicao = texto.scrollTop;
     if (ligar) document.body.append(livro);
     else alvo.append(livro);
+    texto.scrollTop = posicao;
     livro.classList.toggle('tela-cheia', ligar);
     if (ligar) texto.focus();
     botaoCheia.setAttribute('aria-pressed', String(ligar));
