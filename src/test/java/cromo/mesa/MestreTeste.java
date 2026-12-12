@@ -168,6 +168,24 @@ public final class MestreTeste {
     }
 
     @Teste
+    static void testeBraindanceCriadaPeloMestreRevela() {
+        Mesa m = new Mesa("BDR234", "BD", "neon");
+        Jogador mestre = m.entrar("Mestra", null, "neon");
+        Jogador rina = m.entrar("Rina", null, null);
+        ap(m, rina, acao("tipo", "ficha.criar"));
+        Ficha f = AcoesTeste.fichaDe(m, rina.id());
+        f.atributos.put(cromo.regras.Atributo.INTELECTO, 3);
+        f.pericias.put(cromo.regras.Pericia.INVESTIGACAO, 3);
+        // Igual ao que o navegador manda (JSON de verdade, com as três camadas).
+        ap(m, mestre, Json.comoMapa(Json.ler("{\"tipo\":\"bd.criar\",\"titulo\":\"Beco\",\"descricao\":\"\",\"camadas\":{\"Visual\":"
+                + "[{\"dificuldade\":1,\"texto\":\"Tatuagem\"},{\"dificuldade\":3,\"texto\":\"Placa\"}],\"Áudio\":[],\"Térmica\":[]}}")));
+        CenaBD cena = m.cenas.values().iterator().next();
+        Acoes.aplicar(m, rina.id(), acao("tipo", "bd.rolar", "fichaId", f.id, "cenaId", cena.id, "camada", "Visual"),
+                new DadosFixos(seis(20)), C);
+        Afirmar.igual(2, cena.reveladas.get("Visual"), "as duas pistas");
+    }
+
+    @Teste
     static void testeCalorECred() {
         Mesa m = new Mesa("CAL234", "Calor", "neon");
         Jogador mestre = m.entrar("Mestra", null, "neon");

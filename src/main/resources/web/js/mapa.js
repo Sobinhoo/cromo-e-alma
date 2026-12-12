@@ -561,6 +561,14 @@ export function montarMapa(alvo) {
     const s = CASA * vista.z;
     return { x: r.left + vista.ox + (x + 0.5) * s, y: r.top + vista.oy + (y + 0.5) * s };
   };
+  /** Casa no meio da área visível (onde o bestiário põe NPCs). */
+  api.centro = () => {
+    if (!mapa) return null;
+    if (mapaCentrado !== mapa.id) centralizar();
+    const s = CASA * vista.z;
+    const x = Math.floor((canvas.clientWidth / 2 - vista.ox) / s), y = Math.floor((canvas.clientHeight / 2 - vista.oy) / s);
+    return { x: Math.max(0, Math.min(mapa.largura - 1, x)), y: Math.max(0, Math.min(mapa.altura - 1, y)) };
+  };
   canvas.mapa = api;
 
   // ------------------------------------------------------------ estado

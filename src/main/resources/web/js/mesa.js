@@ -51,15 +51,17 @@ export function abrirMesa(raiz, entrada) {
 
   const listaAbas = el('div', { class: 'abas', role: 'tablist' });
   const conteudo = el('div', { class: 'abas-conteudo' });
-  const direita = el('section', { class: 'col-direita painel' }, listaAbas, conteudo);
+  const faixa = el('div', { class: 'faixa-topo' });
+  const direita = el('section', { class: 'col-direita painel' }, faixa, listaAbas, conteudo);
 
   raiz.append(el('div', { class: 'mesa' }, topo, esquerda, centro, direita));
   if (paineisColuna.iniciativa) paineisColuna.iniciativa(limpar(esquerda));
   if (paineisColuna.mapa) paineisColuna.mapa(limpar(centro));
+  if (paineisColuna.relogios) paineisColuna.relogios(faixa);
 
   const todas = [
     ...abas.filter(a => a.id === 'ficha'),
-    { id: 'chat', rotulo: 'Chat', montar: alvo => montarChat(alvo, n => avisarNovo('chat', n)) },
+    { id: 'chat', rotulo: 'Chat', montar: (alvo, avisar) => montarChat(alvo, avisar) },
     ...abas.filter(a => a.id !== 'ficha'),
   ];
   if (!todas.some(a => a.id === 'ficha')) todas.unshift({ id: 'ficha', rotulo: 'Ficha', montar: alvo => alvo.append(el('p', { class: 'vazio' }, 'A ficha chega em breve.')) });
@@ -73,12 +75,15 @@ export function abrirMesa(raiz, entrada) {
       b.tabIndex = k === id ? 0 : -1;
       paineis[k].hidden = k !== id;
     }
-    botoes[id].querySelector('.contador').textContent = '';
+    const cont = botoes[id].querySelector('.contador');
+    cont.textContent = '';
+    cont.classList.remove('pisca');
   };
   const avisarNovo = (id, n) => {
     if (ativa === id) return;
     const c = botoes[id].querySelector('.contador');
     c.textContent = String((parseInt(c.textContent || '0', 10) || 0) + n);
+    c.classList.add('pisca');
   };
   for (const a of todas) {
     const b = el('button', { class: 'aba', role: 'tab', type: 'button', id: `aba-${a.id}`,
@@ -96,7 +101,7 @@ export function abrirMesa(raiz, entrada) {
     paineis[a.id] = p;
     listaAbas.append(b);
     conteudo.append(p);
-    a.montar(p);
+    a.montar(p, n => avisarNovo(a.id, n));
   }
   selecionar(entrada && entrada.mestre ? 'chat' : 'ficha');
 

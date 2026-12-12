@@ -1,8 +1,9 @@
 import { el, limpar } from './dom.js';
-import { acao, catalogo } from './api.js';
+import { acao, catalogo, toast } from './api.js';
 import { assinar, obter } from './estado.js';
 import { registrarAba } from './mesa.js';
 import { abrirAssistente } from './criacao.js';
+import { renderMarkdown } from './markdown.js';
 
 registrarAba('ficha', 'Ficha', montarAbaFicha);
 
@@ -15,7 +16,8 @@ const custoXp = (tipo, novo) => tipo === 'pericia' ? novo * 2 : tipo === 'atribu
 
 let subAba = 'principal';
 
-function montarAbaFicha(alvo) {
+function montarAbaFicha(alvo, avisar = () => {}) {
+  avisarAba = avisar;
   const seletor = el('div', { class: 'ficha-seletor' });
   const corpo = el('div', { class: 'ficha' });
   alvo.append(seletor, corpo);
@@ -56,6 +58,7 @@ function montarAbaFicha(alvo) {
 
   // Não redesenha enquanto alguém digita dentro da ficha; redesenha ao sair do campo.
   assinar(v => {
+    conferirShards(v);
     const foco = document.activeElement;
     if (corpo.contains(foco) && foco.matches('input, textarea, select')) { adiado = true; return; }
     desenhar(v);
@@ -96,11 +99,13 @@ export function renderFicha(container, f, cat, editavel) {
     ['net', 'Netrunning', () => netrunning(f, d, cat, editavel)],
     ['ancoras', 'Âncoras', () => ancoras(f, d, editavel)],
     ['notas', 'Notas', () => notas(f, editavel)],
+    ['arquivos', 'Shards e BD', () => arquivos(f, editavel)],
   ];
   const corpo = el('div', { class: 'ficha-corpo' });
   const barra = el('div', { class: 'sub-abas', role: 'tablist' }, abas.map(([id, rotulo]) =>
     el('button', { type: 'button', role: 'tab', class: 'sub-aba', 'aria-selected': String(id === subAba),
-      onclick: () => { subAba = id; renderFicha(container, f, cat, editavel); } }, rotulo)));
+      onclick: () => { subAba = id; renderFicha(container, f, cat, editavel); } }, rotulo,
+      id === 'arquivos' && naoLidos().length ? el('span', { class: 'contador pisca' }, String(naoLidos().length)) : null)));
   const cabeca = el('header', { class: 'ficha-cabeca' },
     editavel ? el('input', { class: 'ficha-nome', value: f.nome, maxlength: 60, 'aria-label': 'Nome do personagem',
       oninput: e => salvar(f.id, { nome: e.target.value }) }) : el('h2', { class: 'ficha-nome' }, f.nome),
@@ -117,7 +122,65 @@ export function renderFicha(container, f, cat, editavel) {
   }
   limpar(container).append(cabeca, ...avisos, barra, corpo);
   const atual = abas.find(a => a[0] === subAba) || abas[0];
+  if (atual[0] === 'arquivos') marcarLidos();
   corpo.append(atual[2]());
+}
+
+// ---------------------------------------------------------------- Shards e braindance
+
+let avisarAba = () => {};
+const avisados = new Set();
+const chaveLidos = () => `cromo.shards-lidos.${obter().codigo}`;
+function lidos() {
+  try { return new Set(JSON.parse(localStorage.getItem(chaveLidos())) || []); } catch { return new Set(); }
+}
+function naoLidos() {
+  const v = obter();
+  if (!v || !v.eu || v.eu.mestre) return [];
+  const l = lidos();
+  return v.shards.filter(s => !l.has(s.id));
+}
+function marcarLidos() {
+  const v = obter();
+  if (!v || !v.eu || v.eu.mestre) return;
+  localStorage.setItem(chaveLidos(), JSON.stringify(v.shards.map(s => s.id)));
+}
+
+/** Avisa uma vez por shard novo: contador piscando na aba Ficha e um aviso na tela. */
+function conferirShards(v) {
+  if (!v.eu || v.eu.mestre) return;
+  const novos = naoLidos().filter(s => !avisados.has(s.id));
+  for (const s of novos) avisados.add(s.id);
+  if (novos.length) {
+    avisarAba(novos.length);
+    toast(novos.length === 1 ? `📨 Shard recebido: ${novos[0].titulo}` : `📨 ${novos.length} shards recebidos`);
+  }
+}
+
+function arquivos(f, ed) {
+  const v = obter();
+  const l = new Set(naoLidos().map(s => s.id));
+  const shards = [...v.shards].sort((a, b) => b.quando - a.quando);
+  return el('div', { class: 'arquivos' },
+    el('section', {}, el('h3', {}, v.eu.mestre ? 'Shards da mesa' : 'Shards recebidos'),
+      shards.length ? shards.map(s => el('details', { class: `shard${l.has(s.id) ? ' novo' : ''}`, open: l.has(s.id) },
+        el('summary', {}, s.titulo, l.has(s.id) ? el('span', { class: 'tag' }, 'novo') : null),
+        el('div', { class: 'markdown' }, renderMarkdown(s.texto, { deslocarTitulos: 2 }))))
+        : el('p', { class: 'vazio' }, 'Nenhum shard ainda. Quando o mestre entregar um, ele aparece aqui.')),
+    el('section', {}, el('h3', {}, 'Braindance'),
+      el('p', { class: 'dica' }, 'Cada camada é uma rolagem de Investigação. Os acertos revelam as pistas daquela camada, da mais fácil para a mais difícil.'),
+      v.cenas.length ? v.cenas.map(c => el('article', { class: 'cena-bd' },
+        el('h4', {}, c.titulo),
+        c.descricao ? el('p', {}, c.descricao) : null,
+        ['Visual', 'Áudio', 'Térmica'].map(k => {
+          // O mestre recebe todas as pistas; aqui só aparecem as já achadas.
+          const ps = (c.camadas[k] || []).slice(0, (c.reveladas || {})[k] || 0);
+          return el('div', { class: 'camada-bd' },
+            el('div', { class: 'linha-titulo' }, el('strong', {}, k),
+              ed ? el('button', { class: 'botao fino', type: 'button', onclick: () => acao({ tipo: 'bd.rolar', fichaId: f.id, cenaId: c.id, camada: k }) }, `Rolar ${k}`) : null),
+            ps.length ? el('ul', { class: 'lista-simples' }, ps.map(p => el('li', {}, p.texto))) : el('p', { class: 'vazio' }, 'Nada achado ainda.'));
+        })))
+        : el('p', { class: 'vazio' }, 'Nenhuma gravação de braindance na mesa.')));
 }
 
 // ---------------------------------------------------------------- Principal
