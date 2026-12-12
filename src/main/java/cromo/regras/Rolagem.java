@@ -57,6 +57,43 @@ public final class Rolagem {
                 margem, margem >= 0, ruido, desesperada, complicacao);
     }
 
+    /** Adrenalina: rola de novo só os dados que não acertaram. O Ruído conta só os dados de cromo novos. */
+    public static ResultadoRolagem rerolar(Dados dados, ResultadoRolagem r) {
+        List<Integer> normais = new ArrayList<>();
+        List<Integer> cromo = new ArrayList<>();
+        int acertos = 0;
+        int ruido = 0;
+        if (r.desesperada()) {
+            int d = r.normais().isEmpty() || r.normais().get(0) != 6 ? dados.d6() : 6;
+            normais.add(d);
+            acertos = d == 6 ? 1 : 0;
+        } else {
+            for (int d : r.normais()) {
+                int v = d >= 5 ? d : dados.d6();
+                normais.add(v);
+                if (v >= 5) {
+                    acertos++;
+                }
+            }
+            for (int d : r.cromo()) {
+                boolean novo = d < 5;
+                int v = novo ? dados.d6() : d;
+                cromo.add(v);
+                if (v == 6) {
+                    acertos += 2;
+                } else if (v == 5) {
+                    acertos++;
+                } else if (v == 1 && novo) {
+                    ruido++;
+                }
+            }
+        }
+        int margem = acertos - r.dificuldade();
+        boolean complicacao = acertos == 0 && r.dificuldade() > 0;
+        return new ResultadoRolagem(r.rotulo() + " (rerrolada)", List.copyOf(normais), List.copyOf(cromo), acertos,
+                r.dificuldade(), margem, margem >= 0, ruido, r.desesperada(), complicacao);
+    }
+
     /** Lê "7d6 dif 2 cromo 2". */
     public static PedidoRolagem interpretarComando(String comando) {
         Matcher m = COMANDO.matcher(comando == null ? "" : comando);
