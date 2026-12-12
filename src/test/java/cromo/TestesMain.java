@@ -19,6 +19,7 @@ public final class TestesMain {
         cromo.regras.CriacaoTeste.class,
         cromo.regras.CombateTeste.class,
         cromo.regras.CiberpsiqueTeste.class,
+        cromo.regras.NetrunningTeste.class,
     };
 
     public static void main(String[] args) {
