@@ -1,0 +1,112 @@
+import { el } from './dom.js';
+
+const chaveSessao = codigo => `cromo.sessao.${codigo}`;
+let atual = { codigo: null, token: null };
+let catalogoCache = null;
+
+export function sessao(codigo) {
+  try { return JSON.parse(localStorage.getItem(chaveSessao(codigo))) || null; } catch { return null; }
+}
+
+function salvarSessao(codigo, dados) {
+  localStorage.setItem(chaveSessao(codigo), JSON.stringify(dados));
+  localStorage.setItem('cromo.ultimaMesa', codigo);
+  sessionStorage.setItem('cromo.aba', JSON.stringify({ codigo, ...dados }));
+}
+
+/** Sessão desta aba (sobrevive ao recarregar); permite dois jogadores no mesmo navegador. */
+export function sessaoDaAba() {
+  try { return JSON.parse(sessionStorage.getItem('cromo.aba')) || null; } catch { return null; }
+}
+
+export function ultimaMesa() {
+  return localStorage.getItem('cromo.ultimaMesa');
+}
+
+export function sairDaMesa() {
+  localStorage.removeItem('cromo.ultimaMesa');
+  sessionStorage.removeItem('cromo.aba');
+}
+
+export function sessaoAtual() {
+  return atual;
+}
+
+async function postar(url, corpo) {
+  let r;
+  try {
+    r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  } catch {
+    throw new Error('Sem conexão com o servidor. Ele está ligado?');
+  }
+  let dados = {};
+  try { dados = await r.json(); } catch { /* corpo vazio */ }
+  if (!r.ok) throw new Error(dados.erro || `Erro ${r.status}`);
+  return dados;
+}
+
+export async function criarMesa(nome, senha, nomeJogador) {
+  const r = await postar('/api/mesas', { nome, senhaMestre: senha, nomeJogador });
+  salvarSessao(r.codigo, { token: r.token, nome: nomeJogador });
+  atual = { codigo: r.codigo, token: r.token };
+  return r;
+}
+
+export async function entrarMesa(codigo, nome, senha) {
+  codigo = codigo.trim().toUpperCase();
+  const aba = sessaoDaAba();
+  const anterior = aba && aba.codigo === codigo ? aba : sessao(codigo);
+  const corpo = { nome: nome || (anterior && anterior.nome) || '' };
+  // Só volta como a mesma pessoa se o nome bater (ou se não digitou nome).
+  if (anterior && anterior.token && (!nome || nome.trim() === anterior.nome)) corpo.token = anterior.token;
+  if (senha) corpo.senhaMestre = senha;
+  const r = await postar(`/api/mesas/${encodeURIComponent(codigo)}/entrar`, corpo);
+  salvarSessao(r.codigo, { token: r.token, nome: corpo.nome });
+  atual = { codigo: r.codigo, token: r.token };
+  return r;
+}
+
+/** Manda uma ação para a mesa. Devolve true se deu certo; se não, mostra o erro. */
+export async function acao(obj) {
+  try {
+    await postar(`/api/mesas/${encodeURIComponent(atual.codigo)}/acao`, { token: atual.token, acao: obj });
+    return true;
+  } catch (e) {
+    toast(e.message, 'erro');
+    return false;
+  }
+}
+
+/** Abre o tempo real. O navegador reconecta sozinho; se o servidor recusar, tentamos de novo em 3 s. */
+export function conectar(codigo, token, aoEstado, aoConexao = () => {}) {
+  let fonte = null;
+  let parado = false;
+  const abrir = () => {
+    fonte = new EventSource(`/api/mesas/${encodeURIComponent(codigo)}/eventos?token=${encodeURIComponent(token)}`);
+    fonte.onopen = () => aoConexao(true);
+    fonte.onmessage = ev => {
+      try { aoEstado(JSON.parse(ev.data)); } catch (e) { console.error('visão inválida', e); }
+    };
+    fonte.onerror = () => {
+      aoConexao(false);
+      if (fonte.readyState === EventSource.CLOSED && !parado) setTimeout(abrir, 3000);
+    };
+  };
+  abrir();
+  return () => { parado = true; if (fonte) fonte.close(); };
+}
+
+export async function catalogo() {
+  if (!catalogoCache) {
+    const r = await fetch('/api/catalogo');
+    catalogoCache = await r.json();
+  }
+  return catalogoCache;
+}
+
+export function toast(msg, tipo = 'info') {
+  const caixa = document.getElementById('toasts');
+  const t = el('div', { class: `toast toast-${tipo}`, role: tipo === 'erro' ? 'alert' : 'status' }, msg);
+  caixa.append(t);
+  setTimeout(() => t.remove(), tipo === 'erro' ? 5000 : 3000);
+}
