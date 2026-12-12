@@ -14,6 +14,7 @@ public final class TestesMain {
         cromo.json.JsonTeste.class,
         cromo.regras.RolagemTeste.class,
         cromo.regras.FichaTeste.class,
+        cromo.regras.CatalogoTeste.class,
     };
 
     public static void main(String[] args) {

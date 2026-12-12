@@ -1,0 +1,29 @@
+[
+  {
+    "id": "nomade",
+    "nome": "Nômade",
+    "descricao": "Você cresceu na estrada, num clã que vive de comboios, contrabando e solidariedade. Night City é barulhenta, apertada e cheia de gente que não cumpre a palavra.",
+    "pericias": ["PILOTAGEM", "ENGENHARIA"],
+    "contato": "Tia Ruiva, mecânica do clã, que ainda manda peças quando você pede com jeito.",
+    "divida": "Você saiu do clã devendo um favor ao chefe da família. Um dia ele vai cobrar.",
+    "equipamento": ["pistola", "jaqueta-blindada"]
+  },
+  {
+    "id": "garoto-de-rua",
+    "nome": "Garoto de Rua",
+    "descricao": "Você nasceu num megabloco de Night City e aprendeu cedo quem manda em cada esquina. Conhece os atalhos, os bares e os nomes certos.",
+    "pericias": ["MANHA", "BRIGA"],
+    "contato": "Paco, dono de um bar de bairro onde todo mundo passa e ninguém viu nada.",
+    "divida": "Uma gangue do bairro te protegeu quando você era moleque. Eles acham que você ainda é deles.",
+    "equipamento": ["faca", "pistola"]
+  },
+  {
+    "id": "corpo",
+    "nome": "Corpo",
+    "descricao": "Você subiu (ou nasceu) dentro de uma megacorporação. Sabe ler contratos, pessoas e ameaças veladas. E sabe que lá dentro ninguém é amigo.",
+    "pericias": ["LABIA", "CONHECIMENTO"],
+    "contato": "Uma ex-colega de setor que ainda tem acesso a dados internos e um motivo para te ajudar.",
+    "divida": "Você saiu levando algo que não era seu. Alguém lá dentro sabe disso.",
+    "equipamento": ["pistola", "terno-blindado"]
+  }
+]

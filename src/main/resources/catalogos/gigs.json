@@ -1,0 +1,53 @@
+{
+  "distritos": ["Watson", "Westbrook", "City Center", "Heywood", "Santo Domingo", "Pacifica", "Dogtown", "Badlands"],
+  "fixers": {
+    "Watson": ["Mama Okoro, dona de uma barraca de lámen em Kabuki que sabe de tudo antes da NCPD", "Tito 'Fusível', que vende peças roubadas no mercado de Little China"],
+    "Westbrook": ["Haru Sakai, mestre de cerimônias de uma casa de chá em Japantown", "Delphine Vey, agente de celebridades em North Oak que precisa de gente discreta"],
+    "City Center": ["Senhor Vale, que nunca tira as luvas nem diz para quem trabalha", "Ingrid Moss, ex-analista corporativa que agora vende segredos de andar alto"],
+    "Heywood": ["Abuela Ríos, que conhece todo mundo em Wellsprings e cobra em favores", "Nando Cruz, dono de oficina de lowriders em Vista Del Rey"],
+    "Santo Domingo": ["Marisol 'Turbina', chefe de turno numa usina de Arroyo", "Velho Hank, veterano que aluga a garagem para reuniões que não aconteceram"],
+    "Pacifica": ["Irmã Clotilde, que administra um abrigo e uma rede de informantes", "Bonfils, ex-netrunner que só fala por holo"],
+    "Dogtown": ["'Sem Nome', uma voz modulada no holo que paga em crédito limpo", "Mira Kade, contrabandista que conhece cada brecha no muro"],
+    "Badlands": ["Dusty Rae, dona de um posto de CHOOH2 na estrada velha", "Coyote Jim, guia nômade que leva gente e carga sem perguntas"]
+  },
+  "clientes": [
+    "um executivo de nível médio querendo subir passando por cima do chefe",
+    "uma família do bairro desesperada atrás de um filho desaparecido",
+    "um jornalista independente com uma pauta perigosa demais",
+    "uma gangue rival que não pode sujar as próprias mãos",
+    "um ripperdoc que foi roubado e quer o equipamento de volta",
+    "uma corporação pequena tentando sabotar uma grande",
+    "um policial da NCPD que não pode agir oficialmente",
+    "um clã nômade precisando de alguém na cidade"
+  ],
+  "alvos": [
+    "um shard com dados de pesquisa de ciberware experimental",
+    "um engenheiro corporativo que quer desertar",
+    "um carregamento de armas inteligentes",
+    "um ciberpsicopata que a MaxTac ainda não achou",
+    "um servidor com gravações de braindance ilegais",
+    "um protótipo de implante militar",
+    "uma testemunha que viu demais",
+    "um carro esportivo com algo escondido no porta-malas"
+  ],
+  "locais": [
+    "um clube noturno lotado de neon e seguranças",
+    "um megabloco com elevadores quebrados e 40 andares",
+    "um laboratório escondido em armazém de fachada",
+    "um estacionamento subterrâneo em ruínas",
+    "uma cobertura corporativa com segurança pesada",
+    "um mercado noturno cheio de civis",
+    "uma fábrica abandonada nos arredores da cidade",
+    "um trecho de estrada nas Badlands ao pôr do sol"
+  ],
+  "complicacoes": [
+    "outra equipe de mercenários foi contratada para o mesmo trabalho",
+    "o cliente está mentindo sobre o que o alvo realmente é",
+    "a NCPD está fazendo uma batida no local na mesma noite",
+    "o alvo tem um netrunner protegendo a rede com ICE pesado",
+    "uma âncora de um dos personagens está envolvida",
+    "a gangue local exige uma parte do pagamento",
+    "um ciberpsicopata surta no meio da operação",
+    "o pagamento vem em algo diferente de eddies"
+  ]
+}

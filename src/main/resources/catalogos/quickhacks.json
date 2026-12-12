@@ -1,0 +1,14 @@
+[
+  {"id": "ping", "nome": "Ping", "categoria": "Furtivo", "ram": 1, "rastro": 1, "efeito": "Revela todos os inimigos e dispositivos ligados à mesma rede do alvo."},
+  {"id": "laco-camera", "nome": "Laço de Câmera", "categoria": "Furtivo", "ram": 2, "rastro": 1, "efeito": "As câmeras da rede mostram imagem em loop até o fim da cena."},
+  {"id": "distracao", "nome": "Distração", "categoria": "Furtivo", "ram": 1, "rastro": 1, "efeito": "O alvo se vira para um ruído falso por 1 turno: +1 dado em Furtividade contra ele."},
+  {"id": "cegar", "nome": "Cegar", "categoria": "Controle", "ram": 3, "rastro": 2, "efeito": "Ópticas do alvo apagam: −2 dados em ataques por 2 turnos."},
+  {"id": "travar-arma", "nome": "Travar Arma", "categoria": "Controle", "ram": 3, "rastro": 2, "efeito": "Uma arma inteligente ou tech do alvo trava por 1 turno."},
+  {"id": "interferir-comunicacao", "nome": "Interferir Comunicação", "categoria": "Controle", "ram": 2, "rastro": 1, "efeito": "O alvo não consegue pedir reforço nem avisar aliados até o fim da cena."},
+  {"id": "curto-circuito", "nome": "Curto-Circuito", "categoria": "Combate", "ram": 3, "rastro": 2, "efeito": "Dano 3 que ignora blindagem. Dano dobrado contra drones e mechs."},
+  {"id": "superaquecer", "nome": "Superaquecer", "categoria": "Combate", "ram": 4, "rastro": 2, "efeito": "Dano 2 agora e dano 2 no início do próximo turno do alvo."},
+  {"id": "contagio", "nome": "Contágio", "categoria": "Combate", "ram": 4, "rastro": 3, "efeito": "Dano 2 no alvo e em até 2 inimigos a até 3 casas dele."},
+  {"id": "apagao-sinaptico", "nome": "Apagão Sináptico", "categoria": "Supremo", "ram": 7, "rastro": 3, "efeito": "Capanga ou Tenente cai inconsciente. Elite e Chefão ficam atordoados (perdem a próxima ação)."},
+  {"id": "surto-induzido", "nome": "Surto Induzido", "categoria": "Supremo", "ram": 8, "rastro": 3, "efeito": "Um alvo com ciberware ataca quem estiver mais perto por 2 turnos."},
+  {"id": "detonacao", "nome": "Detonação", "categoria": "Supremo", "ram": 7, "rastro": 3, "efeito": "Uma granada no equipamento do alvo explode: dano 5 em área 2."}
+]

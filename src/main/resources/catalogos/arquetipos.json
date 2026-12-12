@@ -1,0 +1,50 @@
+[
+  {
+    "id": "solo", "nome": "Solo",
+    "descricao": "Mercenário de combate. Resolve na bala, na lâmina ou no punho, e sabe quando não resolver.",
+    "atributos": {"CORPO": 3, "REFLEXOS": 4, "TECNICA": 2, "INTELECTO": 2, "FRIEZA": 3},
+    "pericias": {"ARMAS_DE_FOGO": 3, "LAMINAS": 3, "ESQUIVA": 2, "ATLETISMO": 2, "RESISTENCIA": 2, "PERCEPCAO": 1, "SANGUE_FRIO": 1},
+    "talento": "saque-rapido",
+    "equipamento": ["rifle", "katana", "colete-tatico"]
+  },
+  {
+    "id": "netrunner", "nome": "Netrunner",
+    "descricao": "Hacker com interface neural. Abre portas, cega câmeras e frita implantes sem tocar no alvo.",
+    "atributos": {"CORPO": 2, "REFLEXOS": 2, "TECNICA": 3, "INTELECTO": 4, "FRIEZA": 3},
+    "pericias": {"NETRUNNING": 3, "SEGURANCA": 2, "PERCEPCAO": 2, "INVESTIGACAO": 2, "FURTIVIDADE": 2, "CONHECIMENTO": 2, "ARMAS_DE_FOGO": 1},
+    "talento": "rato-de-rede",
+    "equipamento": ["pistola", "jaqueta-blindada", "cyberdeck-basico"]
+  },
+  {
+    "id": "tecnico", "nome": "Técnico",
+    "descricao": "Conserta, improvisa, remenda gente e máquina. Sem um técnico, a equipe para no primeiro tiro na blindagem.",
+    "atributos": {"CORPO": 2, "REFLEXOS": 2, "TECNICA": 4, "INTELECTO": 3, "FRIEZA": 3},
+    "pericias": {"ENGENHARIA": 3, "MEDICINA": 2, "DEMOLICAO": 2, "SEGURANCA": 2, "ARMAS_DE_FOGO": 2, "PERCEPCAO": 2, "CONHECIMENTO": 1},
+    "talento": "gambiarra",
+    "equipamento": ["escopeta", "colete-tatico", "braco-ferramenta"]
+  },
+  {
+    "id": "nomade", "nome": "Nômade",
+    "descricao": "Piloto e sobrevivente das Badlands. Leva a família no coração e o rifle no banco do passageiro.",
+    "atributos": {"CORPO": 3, "REFLEXOS": 3, "TECNICA": 3, "INTELECTO": 2, "FRIEZA": 3},
+    "pericias": {"PILOTAGEM": 3, "ARMAS_DE_FOGO": 2, "ENGENHARIA": 2, "ATLETISMO": 2, "MANHA": 2, "PERCEPCAO": 2, "BRIGA": 1},
+    "talento": "pes-leves",
+    "equipamento": ["rifle", "jaqueta-blindada"]
+  },
+  {
+    "id": "rockeiro", "nome": "Rockeiro",
+    "descricao": "Artista de rua e agitador. A guitarra é arma, o palco é trincheira e a multidão é o exército.",
+    "atributos": {"CORPO": 2, "REFLEXOS": 3, "TECNICA": 2, "INTELECTO": 3, "FRIEZA": 4},
+    "pericias": {"LABIA": 3, "INTIMIDACAO": 2, "MANHA": 2, "CONHECIMENTO": 2, "ARMAS_DE_FOGO": 2, "BRIGA": 2, "SANGUE_FRIO": 1},
+    "talento": "lingua-de-prata",
+    "equipamento": ["revolver", "jaqueta-blindada"]
+  },
+  {
+    "id": "fixer", "nome": "Fixer",
+    "descricao": "Intermediário. Sabe quem tem o quê, quem precisa do quê e quanto cada um paga para não saber de nada.",
+    "atributos": {"CORPO": 2, "REFLEXOS": 2, "TECNICA": 2, "INTELECTO": 4, "FRIEZA": 4},
+    "pericias": {"LABIA": 3, "MANHA": 3, "CONHECIMENTO": 2, "PERCEPCAO": 2, "INVESTIGACAO": 2, "ARMAS_DE_FOGO": 2},
+    "talento": "olho-para-detalhes",
+    "equipamento": ["pistola", "terno-blindado", "tradutor-neural"]
+  }
+]

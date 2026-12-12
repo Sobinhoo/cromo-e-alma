@@ -1,0 +1,7 @@
+[
+  {"id": "jaqueta-blindada", "nome": "Jaqueta Blindada", "blindagem": 1, "preco": 400},
+  {"id": "terno-blindado", "nome": "Terno Blindado", "blindagem": 2, "preco": 1500},
+  {"id": "colete-tatico", "nome": "Colete Tático", "blindagem": 2, "preco": 800},
+  {"id": "armadura-corporal", "nome": "Armadura Corporal", "blindagem": 3, "preco": 2500},
+  {"id": "placas-militares", "nome": "Placas Militares", "blindagem": 4, "preco": 6000}
+]
