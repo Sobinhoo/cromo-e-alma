@@ -15,6 +15,8 @@ public final class TestesMain {
         cromo.regras.RolagemTeste.class,
         cromo.regras.FichaTeste.class,
         cromo.regras.CatalogoTeste.class,
+        cromo.regras.DerivadosTeste.class,
+        cromo.regras.CriacaoTeste.class,
     };
 
     public static void main(String[] args) {
