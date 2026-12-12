@@ -15,6 +15,8 @@ const NIVEIS = ['Arranhado', 'Ferido', 'Grave', 'Crítico', 'Morrendo'];
 const custoXp = (tipo, novo) => tipo === 'pericia' ? novo * 2 : tipo === 'atributo' ? novo * 5 : 4;
 
 let subAba = 'principal';
+/** fichaId -> { ice, relogioId } escolhidos na aba Netrunning. */
+const escolhaNet = new Map();
 
 function montarAbaFicha(alvo, avisar = () => {}) {
   avisarAba = avisar;
@@ -39,6 +41,8 @@ function montarAbaFicha(alvo, avisar = () => {}) {
         visiveis.map(f => el('option', { value: f.id, selected: f.id === escolhida }, `${f.nome || 'Sem nome'}${dono(v, f)}`)));
       sel.addEventListener('change', () => { escolhida = sel.value; desenhar(obter()); });
       seletor.append(sel, el('button', { class: 'botao fino', type: 'button', onclick: () => acao({ tipo: 'ficha.criar' }) }, 'Nova ficha (NPC)'));
+      const atual = v.fichas.find(x => x.id === escolhida);
+      if (atual) seletor.append(passarFicha(v, atual));
     }
     const f = v.fichas.find(x => x.id === escolhida);
     limpar(corpo);
@@ -66,6 +70,18 @@ function montarAbaFicha(alvo, avisar = () => {}) {
   corpo.addEventListener('focusout', () => setTimeout(() => {
     if (adiado && !corpo.contains(document.activeElement)) { adiado = false; desenhar(obter()); }
   }, 450));
+}
+
+/** Mestre: passa a ficha para outro jogador (quem trocou de navegador entra como jogador novo). */
+function passarFicha(v, f) {
+  const temFicha = id => v.fichas.some(x => x.donoId === id && x.id !== f.id);
+  const opcoes = v.jogadores.map(j => el('option', { value: j.id, selected: j.id === f.donoId, disabled: !j.mestre && temFicha(j.id) },
+    j.mestre ? `${j.nome} (mestre: vira NPC)` : `${j.nome}${j.id === f.donoId ? ' (dono atual)' : temFicha(j.id) ? ' (já tem ficha)' : ''}`));
+  const sel = el('select', { 'aria-label': 'Dono da ficha' }, opcoes);
+  return el('label', { class: 'passar-ficha' }, 'Passar para ', sel,
+    el('button', { class: 'botao fino', type: 'button', onclick: () => {
+      if (sel.value !== f.donoId) acao({ tipo: 'ficha.transferir', fichaId: f.id, jogadorId: sel.value });
+    } }, 'Passar'));
 }
 
 function dono(v, f) {
@@ -489,9 +505,14 @@ function netrunning(f, d, cat, ed) {
     return frag;
   }
   const v = obter();
-  const ice = el('input', { type: 'number', min: 0, max: 4, value: 1, class: 'curto', 'aria-label': 'ICE do alvo' });
+  // ICE e relógio ficam lembrados por ficha: a ficha redesenha a cada mudança da mesa.
+  const lembrado = escolhaNet.get(f.id) || { ice: 1, relogioId: '' };
+  const ice = el('input', { type: 'number', min: 0, max: 4, value: lembrado.ice, class: 'curto', 'aria-label': 'ICE do alvo' });
   const relogio = el('select', { 'aria-label': 'Relógio de rastro' }, el('option', { value: '' }, 'Sem relógio'),
-    (v.relogios || []).map(r => el('option', { value: r.id }, `${r.nome} (${r.preenchidos}/${r.segmentos})`)));
+    (v.relogios || []).map(r => el('option', { value: r.id, selected: r.id === lembrado.relogioId }, `${r.nome} (${r.preenchidos}/${r.segmentos})`)));
+  const lembrar = () => escolhaNet.set(f.id, { ice: Number(ice.value) || 0, relogioId: relogio.value });
+  ice.addEventListener('input', lembrar);
+  relogio.addEventListener('change', lembrar);
   const pedido = extra => ({ fichaId: f.id, ice: Number(ice.value), ...(relogio.value ? { relogioId: relogio.value } : {}), ...extra });
   const pontos = el('span', { class: 'pontos' });
   for (let i = 0; i < d.ramMax; i++) pontos.append(el('span', { class: `ponto ram${i < f.ramAtual ? ' cheio' : ''}` }));

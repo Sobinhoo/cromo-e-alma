@@ -200,6 +200,28 @@ public final class MestreTeste {
     }
 
     @Teste
+    static void testeMestrePassaFichaParaJogadorNovo() {
+        Mesa m = new Mesa("PAS234", "Pas", "neon");
+        Jogador mestre = m.entrar("Mestra", null, "neon");
+        Jogador antigo = m.entrar("Ana", null, null);
+        ap(m, antigo, acao("tipo", "ficha.criar"));
+        Ficha f = AcoesTeste.fichaDe(m, antigo.id());
+        Jogador novo = m.entrar("Ana", null, null);
+        Afirmar.lanca(AcaoNegada.class, () -> ap(m, novo, acao("tipo", "ficha.transferir", "fichaId", f.id, "jogadorId", novo.id())),
+                "jogador não pega ficha dos outros");
+        Afirmar.lanca(AcaoNegada.class, () -> ap(m, mestre, acao("tipo", "ficha.transferir", "fichaId", f.id, "jogadorId", "ninguem")),
+                "jogador inexistente");
+        ap(m, mestre, acao("tipo", "ficha.transferir", "fichaId", f.id, "jogadorId", novo.id()));
+        Afirmar.igual(novo.id(), f.donoId, "a ficha agora é do jogador novo");
+        ap(m, novo, acao("tipo", "ficha.atualizar", "fichaId", f.id, "ficha", Map.of("notas", "voltei")));
+        Afirmar.igual("voltei", f.notas, "e ele consegue editar");
+        Jogador bia = m.entrar("Bia", null, null);
+        ap(m, bia, acao("tipo", "ficha.criar"));
+        Afirmar.lanca(AcaoNegada.class, () -> ap(m, mestre, acao("tipo", "ficha.transferir", "fichaId", f.id, "jogadorId", bia.id())),
+                "quem já tem ficha não recebe outra");
+    }
+
+    @Teste
     static void testeCalorECred() {
         Mesa m = new Mesa("CAL234", "Calor", "neon");
         Jogador mestre = m.entrar("Mestra", null, "neon");

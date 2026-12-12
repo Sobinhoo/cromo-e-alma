@@ -470,3 +470,5 @@ input.curto { width: 4.2rem; }
 .lista-reputacao .linha-acoes { margin-top: 0; }
 .rep-boa .num { color: var(--ok); }
 .rep-ruim .num { color: var(--perigo); }
+
+.passar-ficha { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--apagado); }

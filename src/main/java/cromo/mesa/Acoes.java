@@ -84,6 +84,24 @@ public final class Acoes {
                 }
                 mesa.fichas.remove(f.id);
             }
+            case "ficha.transferir" -> {
+                if (!j.mestre()) {
+                    throw new AcaoNegada("Só o mestre passa fichas de um jogador para outro");
+                }
+                Ficha f = ficha(mesa, j, a);
+                Jogador destino = mesa.jogadores.get(Json.texto(a, "jogadorId", ""));
+                if (destino == null) {
+                    throw new AcaoNegada("Jogador desconhecido");
+                }
+                if (!destino.mestre()) {
+                    for (Ficha outra : mesa.fichas.values()) {
+                        if (outra != f && outra.donoId.equals(destino.id())) {
+                            throw new AcaoNegada(destino.nome() + " já tem uma ficha");
+                        }
+                    }
+                }
+                f.donoId = destino.id();
+            }
             case "ficha.arquetipo" -> {
                 Ficha f = ficha(mesa, j, a);
                 Catalogo.Arquetipo arq = c.arquetipos.get(Json.texto(a, "arquetipoId", ""));

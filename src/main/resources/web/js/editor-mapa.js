@@ -136,7 +136,7 @@ export function montarEditor(barra, mapa) {
       }) }, 'Apagar o mapa aberto')));
   catalogo().then(cat => {
     exemplos.append(...cat.mapasExemplo.map((ex, i) => el('button', { class: 'botao fino', type: 'button',
-      onclick: () => { acao({ tipo: 'mapa.exemplo', indice: i }); menuMapas.open = false; } }, ex.nome)));
+      onclick: () => { acao({ tipo: 'mapa.exemplo', indice: i }); menuMapas.open = false; } }, typeof ex === 'string' ? ex : ex.nome)));
   });
 
   // Tokens: pôr fichas e ameaças no mapa.
