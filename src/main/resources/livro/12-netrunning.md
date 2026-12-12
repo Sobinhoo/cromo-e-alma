@@ -6,6 +6,10 @@ Desde o DataKrash não existe uma Net aberta. Cada prédio, cada veículo, cada 
 
 A **RAM máxima** é o valor do cyberdeck + ⌊Intelecto ÷ 2⌋. Ela é a energia mental do runner: cada quickhack gasta RAM, e ela **recupera 2 por turno** (a mesa recupera sozinha no começo da vez do personagem).
 
+## O deck
+
+Cada cyberdeck tem **espaços de quickhack** (o de rua tem 2, o básico tem 3 e o militar, 6). O runner escolhe quais quickhacks ficam **carregados** no deck, e só esses podem ser lançados. Trocar o que está carregado leva alguns minutos com o deck aberto: dá para fazer entre cenas, nunca no meio de um combate. Na mesa, marque "No deck" na aba Netrunning. Se nada for escolhido, o deck vem com os mais baratos.
+
 ## Quickhack
 
 Lançar um quickhack é **uma ação**. O runner rola **Intelecto + Netrunning** contra o **ICE do alvo**, uma dificuldade de 1 a 4, e gasta a RAM do hack.
@@ -42,7 +46,7 @@ Na mesa, o mestre cria o relógio no painel (por exemplo, "Rastro da Arasaka", 6
 
 Antes de hackear uma rede pesada, o runner pode abrir uma **Brecha**: uma ação de **Intelecto + Netrunning**. **Cada acerto reduz em 1 o custo de RAM** dos próximos hacks naquela rede até o fim da cena, mas a Brecha **também avança o Rastro em 1**.
 
-Exemplo: [[rolar 7d6 dif 1]]. Com 3 acertos, os próximos hacks custam 3 de RAM a menos (nunca menos que 0).
+Exemplo: [[rolar 7d6 dif 1]]. Com 3 acertos, os próximos hacks custam 3 de RAM a menos (nunca menos que 1).
 
 ## O Blackwall
 

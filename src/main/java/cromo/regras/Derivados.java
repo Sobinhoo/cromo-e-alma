@@ -30,7 +30,8 @@ public record Derivados(
         Map<String, Integer> poolsArmas,
         Map<String, Integer> cromoArmas,
         Map<String, Integer> espacosUsados,
-        List<String> errosCriacao) {
+        List<String> errosCriacao,
+        List<String> quickhacksCarregados) {
 
     public static Derivados calcular(Ficha f, Catalogo c) {
         int corpo = f.atributo(Atributo.CORPO);
@@ -125,7 +126,24 @@ public record Derivados(
         return new Derivados(caixasPorNivel, totalCaixas, nivel, penalidade, capacidadeMax, capacidadeUsada,
                 ruidoBase, ruidoEfetivo, faixa, f.atributo(Atributo.FRIEZA), f.atributo(Atributo.REFLEXOS), ramMax,
                 espacosHack, blindArmadura, blindagemImplantes, blindagemAtual, integridadeMax, pools, cromo,
-                poolsArmas, cromoArmas, espacosUsados, Criacao.validar(f, c));
+                poolsArmas, cromoArmas, espacosUsados, Criacao.validar(f, c), carregados(f, c, espacosHack));
+    }
+
+    /** Os quickhacks que valem: os escolhidos (conhecidos, sem repetir) até os espaços do deck; sem escolha, os mais baratos. */
+    static List<String> carregados(Ficha f, Catalogo c, int espacos) {
+        List<String> r = new ArrayList<>();
+        for (String id : f.quickhacks) {
+            if (r.size() < espacos && c.quickhacks.containsKey(id) && !r.contains(id)) {
+                r.add(id);
+            }
+        }
+        if (r.isEmpty() && f.quickhacks.isEmpty()) {
+            c.quickhacks.values().stream()
+                    .sorted(java.util.Comparator.comparingInt(Catalogo.Quickhack::ram))
+                    .limit(espacos)
+                    .forEach(q -> r.add(q.id()));
+        }
+        return List.copyOf(r);
     }
 
     public Map<String, Object> paraMapa() {
@@ -155,6 +173,7 @@ public record Derivados(
         m.put("cromoArmas", cromoArmas);
         m.put("espacosUsados", espacosUsados);
         m.put("errosCriacao", errosCriacao);
+        m.put("quickhacksCarregados", quickhacksCarregados);
         return m;
     }
 }

@@ -76,6 +76,11 @@ public final class Acoes {
                 }
                 f.atualizarDe(dadosFicha);
                 f.limitar();
+                if (dadosFicha.containsKey("quickhacks")) {
+                    List<String> valem = Derivados.calcular(f, c).quickhacksCarregados();
+                    f.quickhacks.clear();
+                    f.quickhacks.addAll(valem);
+                }
             }
             case "ficha.remover" -> {
                 Ficha f = ficha(mesa, j, a);
@@ -327,6 +332,9 @@ public final class Acoes {
             Catalogo.Quickhack q = c.quickhacks.get(Json.texto(a, "quickhackId", ""));
             if (q == null) {
                 throw new AcaoNegada("Quickhack desconhecido");
+            }
+            if (!Derivados.calcular(f, c).quickhacksCarregados().contains(q.id())) {
+                throw new AcaoNegada(q.nome() + " não está carregado no deck (aba Netrunning)");
             }
             r = Netrunning.executar(dados, f, c, q, ice);
             efeito = r.rolagem().sucesso() ? "⌁ " + q.nome() + ": " + q.efeito() : "⌁ " + q.nome() + " falhou.";

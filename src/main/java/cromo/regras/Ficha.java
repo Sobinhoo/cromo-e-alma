@@ -18,6 +18,8 @@ public final class Ficha {
     public final EnumMap<Pericia, Integer> pericias = new EnumMap<>(Pericia.class);
     public final List<Ancora> ancoras = new ArrayList<>();
     public final List<String> talentos = new ArrayList<>();
+    /** Quickhacks carregados no deck, na ordem escolhida (o deck limita quantos valem). */
+    public final List<String> quickhacks = new ArrayList<>();
     public final List<String> implantes = new ArrayList<>();
     public final List<String> armas = new ArrayList<>();
     public String armadura = "";
@@ -111,6 +113,7 @@ public final class Ficha {
         }
         m.put("ancoras", an);
         m.put("talentos", new ArrayList<>(talentos));
+        m.put("quickhacks", new ArrayList<>(quickhacks));
         m.put("implantes", new ArrayList<>(implantes));
         m.put("armas", new ArrayList<>(armas));
         m.put("armadura", armadura);
@@ -178,6 +181,7 @@ public final class Ficha {
             }
         }
         if (m.containsKey("talentos")) textos(m, "talentos", talentos);
+        if (m.containsKey("quickhacks")) textos(m, "quickhacks", quickhacks);
         if (m.containsKey("implantes")) textos(m, "implantes", implantes);
         if (m.containsKey("armas")) textos(m, "armas", armas);
         if (m.containsKey("cicatrizes")) textos(m, "cicatrizes", cicatrizes);

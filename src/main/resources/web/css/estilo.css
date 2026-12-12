@@ -472,3 +472,7 @@ input.curto { width: 4.2rem; }
 .rep-ruim .num { color: var(--perigo); }
 
 .passar-ficha { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--apagado); }
+
+/* Quickhacks fora do deck ficam apagados */
+.fora-do-deck > strong { color: var(--apagado); }
+.no-deck > strong { color: var(--ciano); }

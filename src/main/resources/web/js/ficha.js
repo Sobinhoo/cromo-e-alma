@@ -522,14 +522,23 @@ function netrunning(f, d, cat, ed) {
     ed ? el('div', { class: 'form-inline' }, el('label', {}, 'ICE ', ice), relogio,
       el('button', { class: 'botao fino', type: 'button', onclick: () => acao({ tipo: 'brecha', ...pedido({}) }) }, 'Brecha'),
       f.reducaoBrecha ? el('span', { class: 'tag' }, `Brecha: −${f.reducaoBrecha} RAM`) : null) : null));
+  const carregados = d.quickhacksCarregados || [];
+  const cheio = carregados.length >= d.espacosHack;
+  const trocar = (id, ligar) => acao({ tipo: 'ficha.atualizar', fichaId: f.id,
+    ficha: { quickhacks: ligar ? [...carregados, id] : carregados.filter(x => x !== id) } });
+  frag.append(el('p', { class: 'dica' }, `No deck: ${carregados.length} de ${d.espacosHack} quickhacks. Só os que estão no deck podem ser executados.`));
   const grupos = {};
   for (const q of cat.quickhacks) (grupos[q.categoria] = grupos[q.categoria] || []).push(q);
   for (const [categoria, lista] of Object.entries(grupos)) {
     frag.append(el('section', { class: 'bloco' }, el('h3', {}, categoria),
       el('ul', { class: 'lista-simples' }, lista.map(q => {
         const custo = Math.max(1, q.ram - f.reducaoBrecha);
-        return el('li', {}, el('strong', {}, q.nome), ` (${custo} RAM, rastro +${q.rastro}): ${q.efeito} `,
-          ed ? el('button', { class: 'botao fino', type: 'button', disabled: f.ramAtual < custo,
+        const noDeck = carregados.includes(q.id);
+        return el('li', { class: noDeck ? 'no-deck' : 'fora-do-deck' }, el('strong', {}, q.nome), ` (${custo} RAM, rastro +${q.rastro}): ${q.efeito} `,
+          ed ? el('label', { class: 'campo inline' }, el('input', { type: 'checkbox', checked: noDeck, disabled: !noDeck && cheio,
+            onchange: e => trocar(q.id, e.target.checked) }), el('span', {}, 'No deck')) : null,
+          ed ? el('button', { class: 'botao fino', type: 'button', disabled: !noDeck || f.ramAtual < custo,
+            title: noDeck ? '' : 'Carregue no deck primeiro',
             onclick: () => acao({ tipo: 'hack', ...pedido({ quickhackId: q.id }) }) }, 'Executar') : null);
       }))));
   }

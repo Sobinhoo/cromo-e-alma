@@ -25,6 +25,18 @@ public final class DerivadosTeste {
     }
 
     @Teste
+    static void testeQuickhacksCarregadosLimitadosAoDeck() {
+        Ficha f = new Ficha();
+        Afirmar.igual(java.util.List.of(), Derivados.calcular(f, C).quickhacksCarregados(), "sem deck, nada carregado");
+        f.implantes.add("cyberdeck-basico");
+        Afirmar.igual(java.util.List.of("ping", "distracao", "laco-camera"), Derivados.calcular(f, C).quickhacksCarregados(),
+                "sem escolha: os 3 mais baratos");
+        f.quickhacks.addAll(java.util.List.of("detonacao", "inventado", "ping", "ping", "cegar", "superaquecer"));
+        Afirmar.igual(java.util.List.of("detonacao", "ping", "cegar"), Derivados.calcular(f, C).quickhacksCarregados(),
+                "só os conhecidos, sem repetir, até os 3 espaços");
+    }
+
+    @Teste
     static void testeNivelEPenalidade() {
         Ficha f = new Ficha();
         f.atributos.put(Atributo.CORPO, 2);

@@ -155,6 +155,7 @@ public final class MestreTeste {
         ap(m, kai, acao("tipo", "ficha.criar"));
         Ficha f = AcoesTeste.fichaDe(m, kai.id());
         ap(m, kai, acao("tipo", "ficha.arquetipo", "fichaId", f.id, "arquetipoId", "netrunner"));
+        ap(m, kai, acao("tipo", "ficha.atualizar", "fichaId", f.id, "ficha", Map.of("quickhacks", List.of("curto-circuito"))));
         ap(m, mestre, acao("tipo", "relogio.criar", "nome", "Rastro do Arasaka", "segmentos", 4, "oculto", false));
         Relogio r = m.relogios.values().iterator().next();
         Acoes.aplicar(m, kai.id(), acao("tipo", "hack", "fichaId", f.id, "quickhackId", "curto-circuito", "ice", 1,
@@ -219,6 +220,22 @@ public final class MestreTeste {
         ap(m, bia, acao("tipo", "ficha.criar"));
         Afirmar.lanca(AcaoNegada.class, () -> ap(m, mestre, acao("tipo", "ficha.transferir", "fichaId", f.id, "jogadorId", bia.id())),
                 "quem já tem ficha não recebe outra");
+    }
+
+    @Teste
+    static void testeSoLancaQuickhackCarregado() {
+        Mesa m = new Mesa("QHK234", "Qh", "neon");
+        Jogador kai = m.entrar("Kai", null, null);
+        ap(m, kai, acao("tipo", "ficha.criar"));
+        Ficha f = AcoesTeste.fichaDe(m, kai.id());
+        ap(m, kai, acao("tipo", "ficha.arquetipo", "fichaId", f.id, "arquetipoId", "netrunner"));
+        f.ramAtual = 10;
+        Afirmar.lanca(AcaoNegada.class, () -> ap(m, kai, acao("tipo", "hack", "fichaId", f.id, "quickhackId", "detonacao", "ice", 1)),
+                "Detonação não está no deck");
+        ap(m, kai, acao("tipo", "ficha.atualizar", "fichaId", f.id, "ficha",
+                Map.of("quickhacks", List.of("detonacao", "ping", "cegar", "contagio"))));
+        Afirmar.igual(List.of("detonacao", "ping", "cegar"), f.quickhacks, "o deck guarda só 3");
+        ap(m, kai, acao("tipo", "hack", "fichaId", f.id, "quickhackId", "detonacao", "ice", 1));
     }
 
     @Teste
