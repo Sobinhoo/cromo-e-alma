@@ -21,6 +21,7 @@ public final class TestesMain {
         cromo.regras.CiberpsiqueTeste.class,
         cromo.regras.NetrunningTeste.class,
         cromo.mesa.AcoesTeste.class,
+        cromo.servidor.PersistenciaTeste.class,
     };
 
     public static void main(String[] args) {
