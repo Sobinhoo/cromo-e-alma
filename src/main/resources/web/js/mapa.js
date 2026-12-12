@@ -35,7 +35,9 @@ export function estadoToken(v, t) {
   }
   const n = v.npcs.find(x => x.id === t.refId);
   if (!n) return { fracao: 0, caido: false, nome: t.nome };
-  return { fracao: n.ferimentos / Math.max(1, n.caixasTotal), caido: n.caido, nome: n.nome };
+  // Para os jogadores o servidor não manda os números do NPC: só se ele caiu.
+  const fracao = n.caixasTotal ? n.ferimentos / n.caixasTotal : (n.caido ? 1 : 0);
+  return { fracao, caido: n.caido, nome: n.nome };
 }
 
 const cache = new WeakMap();

@@ -220,7 +220,7 @@ public final class Acoes {
                 mesa.sistema("▶ Nova sessão: Adrenalina e RAM renovadas.");
             }
             default -> {
-                if (!AcoesMapa.executar(mesa, j, tipo, a, dados, c)) {
+                if (!AcoesMapa.executar(mesa, j, tipo, a, dados, c) && !AcoesMestre.executar(mesa, j, tipo, a, dados, c)) {
                     throw new AcaoNegada("Ação desconhecida: " + tipo);
                 }
             }
@@ -368,7 +368,7 @@ public final class Acoes {
         }
     }
 
-    private static Ficha ficha(Mesa mesa, Jogador j, Map<String, Object> a) {
+    static Ficha ficha(Mesa mesa, Jogador j, Map<String, Object> a) {
         Ficha f = mesa.fichas.get(Json.texto(a, "fichaId", ""));
         if (f == null) {
             throw new AcaoNegada("Ficha não encontrada");

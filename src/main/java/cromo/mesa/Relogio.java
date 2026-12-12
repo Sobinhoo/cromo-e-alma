@@ -14,6 +14,8 @@ public final class Relogio {
     public boolean oculto;
     /** Turnos que faltam numa contagem regressiva; 0 = não conta. */
     public int contagemPorTurno;
+    /** Mensagem quando a contagem zera (vazio = aviso padrão). */
+    public String aoZerar = "";
 
     public static Relogio novo(String nome, int segmentos, boolean oculto) {
         Relogio r = new Relogio();
@@ -42,6 +44,7 @@ public final class Relogio {
         m.put("preenchidos", preenchidos);
         m.put("oculto", oculto);
         m.put("contagemPorTurno", contagemPorTurno);
+        m.put("aoZerar", aoZerar);
         return m;
     }
 
@@ -53,6 +56,7 @@ public final class Relogio {
         r.preenchidos = Math.max(0, Json.inteiro(m, "preenchidos", 0));
         r.oculto = Json.logico(m, "oculto", false);
         r.contagemPorTurno = Math.max(0, Json.inteiro(m, "contagemPorTurno", 0));
+        r.aoZerar = Json.texto(m, "aoZerar", "");
         return r;
     }
 }

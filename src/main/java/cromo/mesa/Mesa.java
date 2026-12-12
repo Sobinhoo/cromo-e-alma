@@ -30,6 +30,7 @@ public final class Mesa {
     public final Map<String, Relogio> relogios = new LinkedHashMap<>();
     public final Map<String, CenaBD> cenas = new LinkedHashMap<>();
     public final Map<String, Mapa> mapas = new LinkedHashMap<>();
+    public final Map<String, Shard> shards = new LinkedHashMap<>();
     /** Mapa que todos veem; null = nenhum. */
     public String mapaAtivo;
     public final Map<String, Token> tokens = new LinkedHashMap<>();
@@ -162,6 +163,7 @@ public final class Mesa {
         m.put("tokens", lista(tokens.values().stream().map(Token::paraMapa).toList()));
         m.put("npcs", lista(npcs.values().stream().map(Npc::paraMapa).toList()));
         m.put("iniciativa", iniciativa.paraMapa());
+        m.put("shards", lista(shards.values().stream().map(Shard::paraMapa).toList()));
         m.put("calor", calor);
         m.put("credGrupo", credGrupo);
         m.put("versao", versao);
@@ -208,6 +210,10 @@ public final class Mesa {
             me.npcs.put(n.id, n);
         }
         me.iniciativa = Iniciativa.deMapa(m.get("iniciativa") instanceof Map<?, ?> ? Json.comoMapa(m.get("iniciativa")) : null);
+        for (Object o : Json.lista(m, "shards")) {
+            Shard s = Shard.deMapa(Json.comoMapa(o));
+            me.shards.put(s.id, s);
+        }
         me.calor = Json.inteiro(m, "calor", 0);
         me.credGrupo = Json.inteiro(m, "credGrupo", 0);
         Object v = m.get("versao");

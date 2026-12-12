@@ -339,8 +339,10 @@ final class AcoesMapa {
         for (Relogio r : mesa.relogios.values()) {
             if (r.contagemPorTurno > 0) {
                 r.contagemPorTurno--;
+                r.avancar(1);
                 if (r.contagemPorTurno == 0) {
-                    mesa.sistema("⏰ " + r.nome + ": chegou a hora.");
+                    r.preenchidos = r.segmentos;
+                    mesa.sistema(r.aoZerar.isBlank() ? "⏰ " + r.nome + ": chegou a hora." : r.aoZerar);
                 }
             }
         }
