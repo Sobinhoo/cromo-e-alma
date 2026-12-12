@@ -15,6 +15,7 @@ public final class TestesMain {
         cromo.regras.RolagemTeste.class,
         cromo.regras.FichaTeste.class,
         cromo.regras.CatalogoTeste.class,
+        cromo.regras.GeradorLivroTeste.class,
         cromo.regras.DerivadosTeste.class,
         cromo.regras.CriacaoTeste.class,
         cromo.regras.CombateTeste.class,
