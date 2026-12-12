@@ -11,6 +11,12 @@ export function registrarAba(id, rotulo, montar, soMestre = false) {
   abas.push({ id, rotulo, montar, soMestre });
 }
 
+/** Painéis das colunas da esquerda ("iniciativa") e do centro ("mapa"). */
+const paineisColuna = {};
+export function registrarPainel(coluna, montar) {
+  paineisColuna[coluna] = montar;
+}
+
 export function abrirMesa(raiz, entrada) {
   if (desconectar) desconectar();
   document.body.classList.add('na-mesa');
@@ -48,6 +54,8 @@ export function abrirMesa(raiz, entrada) {
   const direita = el('section', { class: 'col-direita painel' }, listaAbas, conteudo);
 
   raiz.append(el('div', { class: 'mesa' }, topo, esquerda, centro, direita));
+  if (paineisColuna.iniciativa) paineisColuna.iniciativa(limpar(esquerda));
+  if (paineisColuna.mapa) paineisColuna.mapa(limpar(centro));
 
   const todas = [
     ...abas.filter(a => a.id === 'ficha'),

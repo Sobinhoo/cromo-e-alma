@@ -1,4 +1,6 @@
 import './ficha.js';
+import './mapa.js';
+import './iniciativa.js';
 import { entrarMesa, ultimaMesa, sessao, sessaoDaAba, sairDaMesa } from './api.js';
 import { mostrarInicio } from './inicio.js';
 import { abrirMesa } from './mesa.js';
