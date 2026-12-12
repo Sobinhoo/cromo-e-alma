@@ -1,0 +1,6 @@
+dados/
+out/
+*.jar
+.git/
+.superpowers/
+.env

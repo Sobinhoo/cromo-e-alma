@@ -1,0 +1,14 @@
+# Blueprint do Render: um serviço web grátis, montado pelo Dockerfile.
+services:
+  - type: web
+    name: cromo-e-alma
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/ping
+    envVars:
+      - key: CONFIAR_PROXY
+        value: "1"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false

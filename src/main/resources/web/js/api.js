@@ -93,7 +93,16 @@ export function conectar(codigo, token, aoEstado, aoConexao = () => {}) {
     };
   };
   abrir();
-  return () => { parado = true; if (fonte) fonte.close(); };
+  const pararPing = iniciarPing();
+  return () => { parado = true; pararPing(); if (fonte) fonte.close(); };
+}
+
+/** Na nuvem grátis o servidor dorme sem pedidos; com a aba aberta, um ping a cada 5 min o mantém acordado. */
+export function iniciarPing(intervalo = 300000) {
+  const id = setInterval(() => {
+    if (document.visibilityState !== 'hidden') fetch('/api/ping', { cache: 'no-store' }).catch(() => {});
+  }, intervalo);
+  return () => clearInterval(id);
 }
 
 export async function catalogo() {

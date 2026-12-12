@@ -26,6 +26,8 @@ public final class TestesMain {
         cromo.mesa.MestreTeste.class,
         cromo.servidor.PersistenciaTeste.class,
         cromo.servidor.ArmazemTeste.class,
+        cromo.servidor.ArmazemSupabaseTeste.class,
+        cromo.MainTeste.class,
         cromo.servidor.ServidorTeste.class,
     };
 

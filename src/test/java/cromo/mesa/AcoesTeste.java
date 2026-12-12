@@ -16,7 +16,7 @@ import java.util.Map;
 public final class AcoesTeste {
     static final Catalogo C = Catalogo.carregar();
 
-    static Map<String, Object> acao(Object... pares) {
+    public static Map<String, Object> acao(Object... pares) {
         Map<String, Object> m = new LinkedHashMap<>();
         for (int i = 0; i < pares.length; i += 2) {
             m.put((String) pares[i], pares[i + 1]);
