@@ -1,0 +1,83 @@
+# Decisões tomadas durante a construção
+
+Durante a construção do Cromo & Alma, decidi sozinho os pontos que o design e o plano deixavam em aberto. Cada linha diz o que foi decidido e, quando há, o custo se a decisão estiver errada. Estão na ordem em que foram tomadas.
+
+## Decisões
+
+- T5→T8: cromo do deck no Netrunning. T5 define cromo[p] = soma do cromo de implantes cujo bonus cita p; T8 diz "cromo do deck". Ruling: cyberdecks levam bonus {"NETRUNNING":0} + cromo N, então caem na regra de T5 — sem regra especial — custo se errado: deck sem cromo.
+- T4→T14: mapas-exemplo.json usa formato Mapa de T14 (largura, altura, celulas[], pisos[], rotulos[]). Ruling: definir o formato já em T4 seguindo T14.
+- Task 1: Ruling: interface Dados criada já na Task 1 (DadosFixos depende dela) — trivial, sem custo
+- Task 4: Ruling: Implante ganhou campo `arma` (id da arma concedida: mantis, gorila, monofio, lançador) — implantes-arma precisam de dano/perícia; Derivados inclui essas armas — custo se errado: arma de implante sem pool
+- Task 4: Ruling: Origem e Arquetipo ganharam `descricao` — texto para o assistente de criação — sem custo
+- Task 4: Ruling: mapas-exemplo.json usa `linhas` (strings, 1 char por célula: . # + = D d ~ espaço) em vez de arrays de 1200 números; T14 converte; loader valida largura igual — custo: conversor extra
+- Task 5: Ruling: Derivados ganhou `espacosHack`, `cromoArmas` (dados de cromo por arma) e `espacosUsados` (por parte), e a mensagem de perícias leva "(faltam/sobram N)" como a de atributos — cliente precisa mostrar e Ciberware usa espaços — custo: nenhum
+- Task 5: Ruling: poolsArmas inclui sempre "punhos" e as armas concedidas por implantes — ninguém fica sem ataque — custo: nenhum
+- Task 6: Ruling: dano que estoura a trilha deixa ferimentos = totalCaixas (não acima) e morto=true; dificuldade do teste de Morrendo limitada a 1–4 (spec: dificuldade 1–4); sem plano de Trauma devolve vazio — custo: nenhum
+- Task 7: Ruling: visitar uma âncora perdida também lança "Âncora perdida", e índice fora da lista lança "Âncora inexistente" — sem laço não há o que visitar — custo: nenhum
+- Task 8: Ruling: Netrunning não aplica o Ruído dos dados de cromo na ficha — regras puras; quem aplica é Acoes (Task 9), igual a qualquer rolagem — custo: se Acoes esquecer, hack não gera Ruído
+- Task 8: Ruling: o código de produção foi escrito antes do RED; tirei os arquivos, vi a falha (13 erros de compilação) e devolvi — RED registrado de fato — custo: nenhum
+- Task 9: Ruling: Relogio criado já na Task 9 (hack/brecha precisam do relogioId); Task 16 só acrescenta as ações e o filtro — custo: nenhum
+- Task 9: Ruling: Mesa só declara agora os campos cujas classes existem (relogios, cenas); mapas/tokens/npcs/iniciativa/shards entram nas Tasks 14 e 16 — custo: nenhum
+- Task 9: Ruling: entrar() não incrementa versao (versao conta ações aplicadas; o teste de concorrência exige 400); o servidor notifica a entrada mesmo assim — custo: cliente não pode deduplicar visões pela versao
+- Task 9: Ruling: MensagemChat ganhou `destinatarios` (vazio = todos) já agora, para shard.entregar da Task 16; secretas são vistas pelo autor e pelo mestre — custo: nenhum
+- Task 9: Ruling: ações extras: `surto.resolver {fichaId, cicatriz}` e `ficha.remover` (mestre); ficha.atualizar descarta id e donoId; arquétipo e sessao.nova enchem a RAM; sessao.nova zera reducaoBrecha — o plano não dizia quando a RAM enche nem como resolver o surto — custo: nenhum
+- Task 9: Ruling: adrenalina "reduzir" não desfaz a morte (ferimentos já limitados à trilha); hack exige deck instalado; qualquer quickhack do catálogo pode ser usado (a ficha não lista quickhacks) — custo: jogador usa hack que "não tem"
+- Task 9: Ruling: Rolagem.rerolar adicionada em regras (rerrola dados normais <5 e de cromo <5; Ruído só dos novos 1 de cromo) — testada por testeAdrenalinaRerolaEReduz — custo: nenhum
+- Task 10: Ruling: GerenciadorMesas ganhou `entrar(codigo, nome, token, senha)` (salva e avisa), `jogadorPorToken`, `fechar()`; criar() sem senha é negado; o salvamento agendado só é reaproveitado se ainda não começou — custo: nenhum
+- Task 11: Ruling: erros "Mesa não encontrada" viram 404 (resto de AcaoNegada é 403); token falso no SSE dá 403; corpo limitado a 1 MB; estáticos bloqueiam "..", "\" e "%2e" — custo: nenhum
+- Task 11: Ruling: POST /api/mesas também devolve `mestre`; entrar devolve `codigo` — cliente precisa — custo: nenhum
+- Task 12: Ruling: sessão também por aba (sessionStorage `cromo.aba`) e o token só é reaproveitado se o nome digitado bater — senão duas abas no mesmo navegador viram a mesma pessoa; link `?mesa=CÓDIGO` abre o formulário de entrar preenchido — custo: quem troca de nome ao voltar vira jogador novo
+- Task 12: Ruling: arquivo extra `web/js/dom.js` (helper `el` sem innerHTML) e `mesa.registrarAba(id, rotulo, montar, soMestre)` para as tasks seguintes plugarem abas — custo: nenhum
+- Task 13: Ruling: corpo a corpo é resistido (spec §6.7): a ficha pede os acertos de Esquiva do alvo como dificuldade; rolar.arma aceita dificuldade 0–12 — custo: o defensor precisa rolar antes
+- Task 13: Ruling: a ficha do mestre tem seletor de todas as fichas + "Nova ficha (NPC)"; quickhacks listados são todos os do catálogo; dano/curar/estabilizar ficam na aba Principal; parte cheia esconde "Instalar" — custo: nenhum
+- Task 14: Ruling: token.criar usa "tipoToken" (pc|npc), não "tipo" — "tipo" já é o nome da ação; o brief colidia — custo: o cliente (Task 15/17) precisa mandar tipoToken
+- Task 14: Ruling: ações de mapa ficam em AcoesMapa (chamada pelo default de Acoes) — Acoes já passava de 390 linhas — custo: nenhum
+- Task 14: Ruling: células, pisos e névoa vão no JSON como texto (1 caractere por casa) em vez de listas de números — o estado vai por SSE a cada mudança; um 80×80 cai de ~20 KB para ~6 KB — custo: o cliente decodifica texto
+- Task 14: Ruling: iniciativa usa Reflexos/Frieza da ficha (PC) ou da ameaça (NPC); PC morto e NPC caído ficam fora; montar já começa a vez do primeiro (RAM + aviso de Morrendo) — custo: nenhum
+- Task 14: Ruling: contagemPorTurno dos relógios cai 1 por rodada (ao dar a volta na ordem), com aviso "⏰ X: chegou a hora" ao zerar — o spec fala em "turnos" de chegada e uma rodada é o turno de todos — custo: se o mestre quiser por vez individual, muda um lugar
+- Task 14: Ruling: extras: mapa.remover (mestre), token em PC duplicado no mesmo mapa negado, NPCs repetidos ganham número no nome, Visao já manda mapas/tokens/npcs/iniciativa (tokens ocultos só para o mestre; névoa filtrada na Task 16) — custo: nenhum
+- Task 14: Ruling: testePintarEDesfazer enche o mapa de piso e confere a volta para 1 (o brief dizia 0 porque o mapa novo é vazio); testePersistenciaIdaEVolta coberto por testeNevoaEMapaIdaEVolta (Mesa.paraMapa ida e volta) — custo: nenhum
+- Task 15: Ruling: mesa.js ganhou registrarPainel('mapa'|'iniciativa', montar) para as colunas; constantes do mapa em grade.js (evita ciclo de import mapa↔editor) — custo: nenhum
+- Task 15: Ruling: cobertura da régua = casa do alvo ou a casa logo antes dela na linha (Bresenham); parede/porta fechada no caminho mostra "sem linha de visão" e não sugere ataque — o brief dizia "cobertura da célula de destino", mas o alvo fica atrás da caixa, não em cima — custo: o mestre ainda decide casos de canto
+- Task 15: Ruling: sugestão de ataque só para jogador (não mestre), só contra token NPC visível e só com armas à distância (corpo a corpo é resistido) — custo: nenhum
+- Task 15: Ruling: extras no editor: "Piso no vazio", "Revelar/Esconder tudo", apagar mapa, menu Tokens (pôr ficha; pôr inimigos em sequência, opcionalmente escondidos); jogador tem "Pôr meu personagem no mapa"; dois cliques numa porta alternam; Ctrl+Z desfaz; o pincel liga os pontos do arrasto; o mapa mantém o centro quando a área muda de tamanho — custo: nenhum
+- Task 16: Ruling: ações do mestre ficam em AcoesMestre (como AcoesMapa); Relogio já existia (Task 9) e ganhou "aoZerar" (mensagem final, salva); Acoes.ficha virou package-private — custo: nenhum
+- Task 16: Ruling: GeradorGig escolhe itens com dois d6 (36 resultados, resto da divisão) porque Dados só dá d6; distrito desconhecido também sorteia — custo: leve viés entre itens de listas de 8
+- Task 16: Ruling: Trauma Team: relógio com segmentos = max(2, turnos), enche 1 por rodada e fica cheio na chegada com "🚑 Trauma Team chegou para atender X."; sem plano → AcaoNegada; Dogtown/Badlands → "📵 A Trauma Team não entra aqui" — custo: nenhum
+- Task 16: Ruling: filtros extras: o próprio token do jogador nunca some (mesmo sob névoa); fichas do mestre só vão ao jogador se um token visível aponta para elas; shards do jogador vão sem a lista de destinatários; pistas de BD vão sem dificuldade — custo: nenhum
+- Task 16: Ruling: extras do mestre: shard.remover, bd.remover, relogio.ocultar, relogio.remover — o painel do mestre (Task 17) precisa limpar coisas — custo: nenhum
+- Task 16: Ruling: testeHackAvancaRelogio cobre comportamento que já existia desde a Task 9 (hack com relogioId) — o RED da tarefa foi de compilação (Shard/GeradorGig ausentes), não desse teste — custo: nenhum
+- Task 17: Ruling: markdown.js (planejado para a Task 18) foi criado agora porque o editor de shards precisa da prévia; a Task 18 reaproveita — custo: nenhum
+- Task 17: Ruling: shards e braindance do jogador viraram a sub-aba "Shards e BD" da ficha (contador piscando na aba Ficha e na sub-aba; lidos guardados no localStorage por mesa) — custo: lidos não acompanham o jogador em outro navegador
+- Task 17: Ruling: bestiário com "Pôr no mapa" e "Pôr escondido" (no centro da área visível, api.centro do mapa); arrastar do bestiário para o mapa ficou de fora — o menu Tokens do editor já cobre a colocação por clique — custo: um gesto a menos
+- Task 17: Ruling: no painel, só a lista em que o mestre está digitando/marcando espera para redesenhar (mesma ideia da ficha) — custo: nenhum
+- Task 17: Ruling: verificação no navegador: shard com Markdown entregue só à Rina (contador piscando), gig em Watson no chat secreto, relógio "Alarme" 6 visível para a Rina, cena de BD criada e Rina achou a 1ª pista (mestre vê "1 de 2"), Calor 3 nas duas abas. Teste novo testeBraindanceCriadaPeloMestreRevela (JSON igual ao do navegador) passou de cara: a suspeita de bug era leitura errada do chat ("10 acertos" = dado 1 + "0 acertos") — custo: nenhum
+- Task 18: Ruling: markdown.js virou um conversor puro de texto (render(md) -> HTML, todo texto escapado, links só #/http(s), testado no node) e renderMarkdown() monta o fragmento com <template>; o conversor DOM da Task 17 foi substituído — o brief pede string e um conversor só serve livro e shards — custo: se o escape falhar, vira injeção de HTML (coberto por 2 testes)
+- Task 18: Ruling: links internos [t](#cap/ancora) viram #livro/cap/ancora; mesa.js ganhou mostrarAba(id) para o livro abrir a própria aba ao seguir um link — custo: nenhum
+- Task 18: Ruling: tela cheia por CSS (o livro vai para o <body> e volta, porque o clip-path chanfrado do painel cortava position:fixed), Esc sai; não usei a Fullscreen API — custo: não esconde a barra do navegador
+- Task 18: Ruling: capítulos 00–17 com nomes de arquivo "NN-slug" e conteúdo provisório de uma linha; o texto real vem nas Tasks 19–20 — custo: nenhum
+- Task 19: Ruling: capítulos 00–07 com ~8.900 palavras (meta do brief: ~12 mil); priorizei o que se usa em jogo (distritos com fixers dos catálogos, 3 ganchos cada, fichas de gangue, quadros "Na mesa") — custo: menos detalhe de lore do que o previsto; dá para crescer depois sem mexer em código
+- Task 19: Ruling: o texto segue o dossiê do usuário (extraído com pdftotext) como fonte; ano de fundação da Arasaka = 1916 e facções Kiji (Hanako) / Taka (Yorinobu) / Hato (Michiko, filha de Kei) como no dossiê — custo: se o dossiê errou, o livro repete
+- Task 19: Ruling: lacuna do spec achada ao escrever o cap. 05/06: reputação por facção (§6.12, −3..+3) não estava no plano nem no código. Implementada: Ficha.reputacao (0 não é guardado, limites −3..+3, persiste), só o mestre altera via ficha.atualizar, bloco "Reputação" na aba Principal (botões só para o mestre). Testes testeReputacaoLimitadaEIdaEVolta e testeSoOMestreMudaReputacao (RED de compilação → GREEN) — custo: nenhum
+- Task 19: Ruling: a ação trauma.chamar (Task 16) não tinha botão no cliente; a ficha ganhou "Chamar a Trauma Team" com o distrito onde o grupo está (Dogtown/Badlands recusam). Verificado no navegador: Dogtown → "📵 A Trauma Team não entra aqui"; Watson → relógio "Trauma Team: Rina (5 turnos)" na faixa — custo: nenhum
+- Task 19: Ruling: livro guarda a posição de rolagem ao entrar/sair da tela cheia (antes voltava ao topo) — custo: nenhum
+- Task 20: Ruling: GeradorLivro também gera as tabelas de armaduras, implantes por parte, quickhacks e talentos; os capítulos 13 e 15 não ficam mais em src/ (só o cabeçalho fixo), são gerados em out/classes/livro no build. Testes: testeTabelaContemTodasAsArmas (cobre também implantes, quickhacks, talentos, armaduras), testeAmeacasPorFaccaoSemQuebrarTabela, testeTextoComBarraNaoQuebraCelula (RED de compilação → GREEN) — custo: rodar o jar sem o build.ps1 deixaria os caps. 13/15 sem arquivo
+- Task 20: Ruling: estilo de vida (spec §6.12) ficou no cabeçalho do cap. 13; a penalidade da Rua (−1 dado social fora da rua; mestre pode cobrar 1 Ruído/mês) é minha, o spec só diz "com penalidades" — custo: troca de texto
+- Task 20: Ruling: Calor sobe +1 por tiroteio na rua e +2 por matar policial/civil com testemunhas; nível 2 e 4 do Calor descritos por mim (spec só define 1, 3 e 5) — custo: troca de texto
+- Task 20: Ruling: tabela do Blackwall (d6) inventada para o cap. 14, como o spec pede "tabela própria" sem definir — custo: troca de texto
+- Task 20: Ruling: Módulo Engrama: números que o spec não fixa decididos por mim (7 pontos em Intelecto/Frieza, máx 5; 3 perícias com 6 pontos, máx 4; uma ação assumida por cena; resistência Frieza+Sangue-frio; faixas 0–3/4–6/7–9/10). Sem ficha própria na mesa: o livro ensina a usar ficha comum + relógio de 10 segmentos + shards — custo: se o usuário quiser ficha de engrama no VTT, é trabalho novo
+- Task 20: Ruling: livro com ~22.100 palavras (spec: 20–30 mil); nenhum link interno quebrado (script de conferência sobre todo o livro)
+- Task 20: Ruling: tela cheia agora guarda o primeiro bloco visível e rola até ele (a correção da Task 19 por pixels não funcionava porque a largura muda). Verificado no navegador: "Armas" segue no topo ao entrar e ao sair — custo: nenhum
+- Task 21: Ruling: falha achada no roteiro: botões de mapa de exemplo sem texto (o catálogo manda nomes como texto, o cliente lia ex.nome). Corrigido no cliente; verificado no navegador ("Beco em Kabuki", "Bar de Mercenários", "Laboratório Clandestino") — custo: nenhum
+- Task 21: Ruling: falha achada no roteiro: a aba Netrunning voltava ICE para 1 e relógio para "Sem relógio" a cada redesenho (depois de cada hack). Agora lembra por ficha; verificado (ICE 3 e relógio mantidos depois do Ping) — custo: nenhum
+- Task 21: Ruling: falha de uso achada: quem entra por outro navegador vira jogador novo e perde a ficha. Nova ação ficha.transferir (só mestre; recusa jogador inexistente e quem já tem ficha) e seletor "Passar para" na ficha do mestre, com "(dono atual)". Teste testeMestrePassaFichaParaJogadorNovo (RED "Ação desconhecida" → GREEN). Verificado no navegador com uma terceira aba. O COMO-JOGAR explica — custo: nenhum
+- Task 21: Ruling: COMO-JOGAR inclui o aviso de desligar o servidor antes do build (trava do jar no Windows) e o risco de expor a mesa com playit.gg — custo: nenhum
+- Final: Ruling: o botão "Estabilizar" e a edição livre da própria ficha pelo dono (ferimentos, XP, Ruído) não exigem rolagem no servidor — é a decisão "Editor na mesa" do usuário: mesa de confiança entre amigos, o mestre arbitra e vê tudo — custo: um jogador pode trapacear na própria ficha; se o grupo quiser, dá para travar campos para o mestre depois
+- Final: Ruling: livro dizia "nunca menos que 0" para o custo de RAM com Brecha; o servidor cobra no mínimo 1 (Netrunning.java). Livro corrigido para 1 — custo: nenhum
+
+## Pequenos pontos deixados para depois
+
+- sem limite de tentativas de senha de mestre nem de criação de mesas — só importa se a mesa for exposta pelo playit.gg (o COMO-JOGAR avisa para usar senha forte e desligar o túnel)
+- caixa "Tudo certo. Pode concluir." do assistente mantém a borda âmbar de aviso
+- o movimento de 6 casas por turno não é imposto pelo servidor (o jogador pode arrastar o token para longe); fica a cargo do mestre
+- o teste de Morrendo no começo do turno é só lembrado na ficha, não é pedido automaticamente pela iniciativa
