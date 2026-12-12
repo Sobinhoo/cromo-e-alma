@@ -47,11 +47,13 @@ export function montarLivro(alvo) {
 
   // Em tela cheia o livro sai do painel (o recorte chanfrado do painel cortaria tudo) e volta depois.
   const alternarCheia = ligar => {
-    const posicao = texto.scrollTop;
+    // Guarda o primeiro bloco visível: a largura muda e o texto se reorganiza, então pixels não servem.
+    const topo = Math.max(texto.getBoundingClientRect().top, 0);
+    const visivel = [...texto.children].find(b => b.getBoundingClientRect().bottom > topo + 1);
     if (ligar) document.body.append(livro);
     else alvo.append(livro);
-    texto.scrollTop = posicao;
     livro.classList.toggle('tela-cheia', ligar);
+    if (visivel) visivel.scrollIntoView({ block: 'start' });
     if (ligar) texto.focus();
     botaoCheia.setAttribute('aria-pressed', String(ligar));
     botaoCheia.textContent = ligar ? 'Sair da tela cheia' : 'Tela cheia';
