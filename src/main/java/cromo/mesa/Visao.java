@@ -51,6 +51,25 @@ public final class Visao {
                 bds.add(cena.paraMapa());
             }
             v.put("cenas", bds);
+            List<Object> mapas = new ArrayList<>();
+            for (Mapa m : mesa.mapas.values()) {
+                mapas.add(m.paraMapa());
+            }
+            v.put("mapas", mapas);
+            v.put("mapaAtivo", mesa.mapaAtivo);
+            List<Object> tokens = new ArrayList<>();
+            for (Token t : mesa.tokens.values()) {
+                if (mestre || !t.oculto) {
+                    tokens.add(t.paraMapa());
+                }
+            }
+            v.put("tokens", tokens);
+            List<Object> npcs = new ArrayList<>();
+            for (Npc n : mesa.npcs.values()) {
+                npcs.add(n.paraMapa());
+            }
+            v.put("npcs", npcs);
+            v.put("iniciativa", mesa.iniciativa.paraMapa());
             v.put("calor", mesa.calor);
             v.put("credGrupo", mesa.credGrupo);
             return v;

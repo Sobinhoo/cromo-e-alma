@@ -219,7 +219,11 @@ public final class Acoes {
                 }
                 mesa.sistema("▶ Nova sessão: Adrenalina e RAM renovadas.");
             }
-            default -> throw new AcaoNegada("Ação desconhecida: " + tipo);
+            default -> {
+                if (!AcoesMapa.executar(mesa, j, tipo, a, dados, c)) {
+                    throw new AcaoNegada("Ação desconhecida: " + tipo);
+                }
+            }
         }
     }
 

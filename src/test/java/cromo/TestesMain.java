@@ -21,6 +21,7 @@ public final class TestesMain {
         cromo.regras.CiberpsiqueTeste.class,
         cromo.regras.NetrunningTeste.class,
         cromo.mesa.AcoesTeste.class,
+        cromo.mesa.MapaTeste.class,
         cromo.servidor.PersistenciaTeste.class,
         cromo.servidor.ServidorTeste.class,
     };
