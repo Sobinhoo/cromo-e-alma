@@ -45,6 +45,28 @@ async function postar(url, corpo) {
   return dados;
 }
 
+/** Texto pronto para colar no grupo dos amigos. */
+export function textoConvite(codigo) {
+  return `Bora jogar Cromo & Alma? Entra aqui: ${location.origin}/?mesa=${codigo}`;
+}
+
+/** Copia texto; se o navegador não deixar, usa o jeito antigo com um campo escondido. */
+export async function copiar(texto) {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    const t = el('textarea', { readonly: true, style: 'position:fixed;opacity:0' });
+    t.value = texto;
+    document.body.append(t);
+    t.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    t.remove();
+    return ok;
+  }
+}
+
 export async function criarMesa(nome, senha, nomeJogador) {
   const r = await postar('/api/mesas', { nome, senhaMestre: senha, nomeJogador });
   salvarSessao(r.codigo, { token: r.token, nome: nomeJogador });

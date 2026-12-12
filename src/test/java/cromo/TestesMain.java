@@ -28,6 +28,7 @@ public final class TestesMain {
         cromo.servidor.ArmazemTeste.class,
         cromo.servidor.LimitadorTeste.class,
         cromo.mesa.SenhasTeste.class,
+        cromo.mesa.PalavrasSenhaTeste.class,
         cromo.servidor.ArmazemSupabaseTeste.class,
         cromo.MainTeste.class,
         cromo.servidor.ServidorTeste.class,

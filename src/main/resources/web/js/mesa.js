@@ -1,5 +1,5 @@
 import { el, limpar } from './dom.js';
-import { conectar, sessaoAtual, sairDaMesa, toast } from './api.js';
+import { conectar, sessaoAtual, sairDaMesa, toast, textoConvite, copiar } from './api.js';
 import { definir, assinar } from './estado.js';
 import { montarChat } from './chat.js';
 
@@ -44,10 +44,15 @@ export function abrirMesa(raiz, entrada) {
     if (desconectar) desconectar();
     location.href = '/';
   });
+  const botaoConvidar = el('button', { class: 'botao fino primario', type: 'button', hidden: true,
+    title: 'Copia um convite com o link da mesa para colar no grupo' }, 'Convidar');
+  botaoConvidar.addEventListener('click', async () => {
+    toast(await copiar(textoConvite(codigo)) ? 'Convite copiado' : `Código da mesa: ${codigo}`);
+  });
   const quem = el('span', { class: 'quem' });
 
   const topo = el('header', { class: 'mesa-topo' },
-    el('span', { class: 'logo pequeno', 'data-texto': 'C&A' }, 'C&A'), nomeMesa, botaoCodigo, grupo,
+    el('span', { class: 'logo pequeno', 'data-texto': 'C&A' }, 'C&A'), nomeMesa, botaoCodigo, botaoConvidar, grupo,
     el('span', { class: 'espaco' }), quem, status, botaoSair);
 
   const esquerda = el('aside', { class: 'col-esquerda painel', id: 'col-iniciativa', 'aria-label': 'Iniciativa' },
@@ -120,6 +125,7 @@ export function abrirMesa(raiz, entrada) {
       el('span', { class: 'medidor', title: 'Calor: interesse da NCPD (0 a 5)' }, 'Calor ', el('b', { class: 'num' }, v.calor)),
       el('span', { class: 'medidor', title: 'Street Cred do grupo (0 a 10)' }, 'Cred ', el('b', { class: 'num' }, v.credGrupo)));
     for (const a of todas) if (a.soMestre) botoes[a.id].hidden = !(v.eu && v.eu.mestre);
+    botaoConvidar.hidden = !(v.eu && v.eu.mestre);
   });
 
   desconectar = conectar(codigo, token, definir, ok => {

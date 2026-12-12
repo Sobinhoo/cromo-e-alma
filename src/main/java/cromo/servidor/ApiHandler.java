@@ -6,6 +6,7 @@ import cromo.json.Json;
 import cromo.mesa.AcaoNegada;
 import cromo.mesa.Jogador;
 import cromo.mesa.Mesa;
+import cromo.mesa.PalavrasSenha;
 import cromo.regras.Catalogo;
 import java.io.IOException;
 import java.io.InputStream;
@@ -58,14 +59,29 @@ public final class ApiHandler implements HttpHandler {
             }
             if (partes.length == 3 && partes[2].equals("mesas") && metodo.equals("POST")) {
                 Map<String, Object> corpo = corpo(ex);
-                Mesa m = gerenciador.criar(Json.texto(corpo, "nome", ""), exigir(corpo, "senhaMestre"), ipDoCliente(ex, confiarProxy));
-                Jogador j = gerenciador.entrar(m.codigo, Json.texto(corpo, "nomeJogador", "Mestre"), null,
-                        exigir(corpo, "senhaMestre"));
+                String nomeJogador = Json.texto(corpo, "nomeJogador", "").strip();
+                if (nomeJogador.isEmpty()) {
+                    nomeJogador = "Mestre";
+                }
+                String nomeMesa = Json.texto(corpo, "nome", "").strip();
+                if (nomeMesa.isEmpty()) {
+                    nomeMesa = "Mesa de " + nomeJogador;
+                }
+                String senha = corpo.get("senhaMestre") == null ? "" : String.valueOf(corpo.get("senhaMestre"));
+                String gerada = senha.isBlank() ? PalavrasSenha.gerar() : null;
+                if (gerada != null) {
+                    senha = gerada;
+                }
+                Mesa m = gerenciador.criar(nomeMesa, senha, ipDoCliente(ex, confiarProxy));
+                Jogador j = gerenciador.entrar(m.codigo, nomeJogador, null, senha);
                 Map<String, Object> r = new LinkedHashMap<>();
                 r.put("codigo", m.codigo);
                 r.put("token", j.token());
                 r.put("jogadorId", j.id());
                 r.put("mestre", j.mestre());
+                if (gerada != null) {
+                    r.put("senhaGerada", gerada);
+                }
                 responder(ex, 200, Json.escrever(r));
                 return;
             }

@@ -266,4 +266,25 @@ public final class ServidorTeste {
             a.parar();
         }
     }
+
+    @Teste
+    static void testeMesaRapidaGeraSenha() throws Exception {
+        Ambiente a = subir();
+        try {
+            HttpResponse<String> c = post(a.base() + "/api/mesas", "{\"nomeJogador\":\"Rô\"}");
+            Afirmar.igual(200, c.statusCode(), "criar: " + c.body());
+            String senha = Json.texto(json(c), "senhaGerada", "");
+            Afirmar.igual(4, senha.split("-").length, "senha de 4 palavras: " + senha);
+            Afirmar.verdade(Json.logico(json(c), "mestre", false), "quem cria é mestre");
+            String codigo = Json.texto(json(c), "codigo", "");
+            Afirmar.igual("Mesa de Rô", a.gerenciador().obter(codigo).get().nome, "nome padrão");
+            HttpResponse<String> e = post(a.base() + "/api/mesas/" + codigo + "/entrar",
+                    "{\"nome\":\"Rô\",\"senhaMestre\":\"" + senha + "\"}");
+            Afirmar.verdade(Json.logico(json(e), "mestre", false), "a senha gerada faz mestre");
+            HttpResponse<String> d = post(a.base() + "/api/mesas", "{\"nome\":\"N\",\"senhaMestre\":\"minha\",\"nomeJogador\":\"M\"}");
+            Afirmar.verdade(!json(d).containsKey("senhaGerada"), "com senha própria não gera");
+        } finally {
+            a.parar();
+        }
+    }
 }
