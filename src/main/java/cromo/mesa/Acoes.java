@@ -125,7 +125,7 @@ public final class Acoes {
                     throw new AcaoNegada("Arma não está na ficha");
                 }
                 PedidoRolagem pedido = new PedidoRolagem(f.nome + ": " + arma.nome(), d.poolsArmas().get(armaId),
-                        d.cromoArmas().getOrDefault(armaId, 0), faixa(Json.inteiro(a, "dificuldade", 1), 0, 6));
+                        d.cromoArmas().getOrDefault(armaId, 0), faixa(Json.inteiro(a, "dificuldade", 1), 0, 12));
                 ResultadoRolagem r = rolarEPublicar(mesa, j, f, pedido, Json.logico(a, "secreta", false), dados, c);
                 if (r.sucesso()) {
                     int bruto = Combate.danoBruto(arma, f, r.margem());
