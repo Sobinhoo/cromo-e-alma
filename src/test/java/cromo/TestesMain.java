@@ -13,6 +13,7 @@ public final class TestesMain {
     private static final Class<?>[] CLASSES = {
         cromo.json.JsonTeste.class,
         cromo.regras.RolagemTeste.class,
+        cromo.regras.FichaTeste.class,
     };
 
     public static void main(String[] args) {
