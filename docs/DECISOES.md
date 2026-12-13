@@ -75,9 +75,20 @@ Durante a construção do Cromo & Alma, decidi sozinho os pontos que o design e 
 - Final: Ruling: o botão "Estabilizar" e a edição livre da própria ficha pelo dono (ferimentos, XP, Ruído) não exigem rolagem no servidor — é a decisão "Editor na mesa" do usuário: mesa de confiança entre amigos, o mestre arbitra e vê tudo — custo: um jogador pode trapacear na própria ficha; se o grupo quiser, dá para travar campos para o mestre depois
 - Final: Ruling: livro dizia "nunca menos que 0" para o custo de RAM com Brecha; o servidor cobra no mínimo 1 (Netrunning.java). Livro corrigido para 1 — custo: nenhum
 
+## Decisões da v2 (nuvem, mesa rápida, visual e retratos)
+
+- **Nuvem grátis em vez de VPN:** Render Free roda o servidor (Docker, health check `/api/ping`) e o Supabase Free guarda as mesas numa tabela `mesas` (uma linha por mesa, JSON inteiro, RLS ligado e sem políticas: só a chave secreta do servidor lê e escreve). Sem as variáveis do Supabase, o servidor continua usando a pasta `dados`. Cloudflare Tunnel rápido foi descartado porque não suporta SSE.
+- **Supabase fora do ar quando o servidor acorda:** criar e entrar respondem 503, o servidor tenta de novo a cada 10 s e nunca grava por cima do que não conseguiu ler.
+- **Chave do Supabase:** as novas (`sb_secret_...`) vão só no cabeçalho `apikey`; a `service_role` antiga vai também como `Authorization: Bearer`. Erros do Supabase viram mensagens sem a chave e sem o corpo da resposta.
+- **Limites de internet:** 5 senhas de mestre erradas por minuto por IP e mesa (429); 10 mesas criadas por hora por IP (429); 300 mesas no servidor (403). Entrar sem senha e jogar nunca são limitados, porque amigos dividem IP. No Render o IP vem do `X-Forwarded-For` (`CONFIAR_PROXY=1`).
+- **Senhas:** PBKDF2-HMAC-SHA256, 120 000 iterações, sal de 16 bytes. Senhas da v1 (SHA-256) ainda entram e são trocadas pelo formato novo no primeiro acerto. Senha errada não cria mais um jogador comum.
+- **Mesa rápida:** só o nome; o servidor gera uma senha de 4 palavras em português (lista de 256) e o nome "Mesa de <nome>". O convite é texto pronto para colar no grupo com `/?mesa=CÓDIGO`.
+- **Visual "cartaz de rua colado em concreto":** paleta concreto/reboco/junta/giz/fuligem com sódio (ação), cromo (implantes), ruído, sangue (dano) e verde-farmácia (cura). Ruído e sangue têm um tom mais claro só para texto, para passar de 4,5:1. Fontes Big Shoulders Display e Atkinson Hyperlegible, servidas em .ttf (não havia conversor woff2). O canvas do mapa lê as cores do CSS.
+- **Celular:** abaixo de 1100 px a mesa mostra uma coluna por vez (Ficha e chat / Mapa / Iniciativa), porque em 800 px as três colunas deixavam o mapa com ~220 px.
+- **Retratos:** 27 retratos em pixel art gerados no SpriteCook em 3 grades 3×3 (27 créditos) e recortados por `ferramentas/recortar-retratos.mjs` (PNG sem dependências). NPC recebe o retrato da facção; PC usa o escolhido na galeria ou o do arquétipo. O servidor só aceita ids do índice. Selo de nível: 1 traço Tenente, 2 Elite, 3 Chefão. Caído fica em cinza com X. O token cresceu de 36% para 40% da casa para o rosto ficar legível.
+
 ## Pequenos pontos deixados para depois
 
-- sem limite de tentativas de senha de mestre nem de criação de mesas — só importa se a mesa for exposta pelo playit.gg (o COMO-JOGAR avisa para usar senha forte e desligar o túnel)
 - caixa "Tudo certo. Pode concluir." do assistente mantém a borda âmbar de aviso
 - o movimento de 6 casas por turno não é imposto pelo servidor (o jogador pode arrastar o token para longe); fica a cargo do mestre
 - o teste de Morrendo no começo do turno é só lembrado na ficha, não é pedido automaticamente pela iniciativa

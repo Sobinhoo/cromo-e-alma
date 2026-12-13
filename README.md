@@ -16,7 +16,7 @@ O sistema usa o **Pool de Rua**: Atributo + Perícia em d6, cada 5 ou 6 é um ac
 
 ## Como jogar
 
-Veja **[COMO-JOGAR.md](COMO-JOGAR.md)**: passo a passo para ligar o servidor e chamar os amigos (eles só precisam de um navegador).
+Veja **[COMO-JOGAR.md](COMO-JOGAR.md)**. O jeito recomendado é pôr a mesa na internet de graça (Render + Supabase), com um link fixo e sem VPN. Também dá para rodar no seu PC. Os amigos só precisam de um navegador: o mestre cria a mesa com a **Mesa rápida** e manda o convite no grupo.
 
 ## Como compilar
 
@@ -43,13 +43,29 @@ src/main/java/cromo/
   json/       leitor e escritor de JSON próprio
   regras/     dados, rolagem, ficha, ciberware, catálogo, gerador do livro
   mesa/       estado da mesa, ações, mapa, visão filtrada por jogador, ferramentas do mestre
-  servidor/   servidor HTTP (eventos em tempo real por SSE), persistência
+  servidor/   servidor HTTP (eventos em tempo real por SSE), armazém (arquivos ou Supabase), limites de abuso
 src/main/resources/
   catalogos/  armas, armaduras, implantes, quickhacks, talentos, ameaças, origens, arquétipos, gigs, mapas
   livro/      capítulos em Markdown (13 e 15 são gerados dos catálogos no build)
-  web/        cliente em HTML, CSS e JavaScript puro
+  web/        cliente em HTML, CSS e JavaScript puro; fontes/ e img/retratos/
 src/test/     testes Java (executor próprio) e testes JavaScript (Node)
 docs/specs/   o documento de design
+ferramentas/  recortar-retratos.mjs (corta as grades de retratos em PNG 128x128)
+supabase/     migração da tabela de mesas
+Dockerfile, render.yaml   deploy grátis no Render
 ```
 
 O servidor é a autoridade: toda regra é aplicada em Java, e cada jogador recebe só o que pode ver (o mestre vê tudo; a névoa, os NPCs escondidos, os shards dos outros e as pistas não achadas ficam fora do que o jogador recebe).
+
+## Variáveis de ambiente
+
+| Variável | Para quê |
+|---|---|
+| `SUPABASE_URL` e `SUPABASE_SERVICE_KEY` | Guardam as mesas no Supabase. Sem as duas, o servidor usa a pasta `dados`. A chave nunca vai para o cliente nem para o log. |
+| `PORT` | Porta do servidor (o Render define sozinho). |
+| `CONFIAR_PROXY` | Com `1`, lê o IP do jogador do cabeçalho `X-Forwarded-For` (use só atrás de um proxy, como no Render). |
+
+## Créditos
+
+- Fontes: **Big Shoulders Display** (The Big Shoulders Project Authors) e **Atkinson Hyperlegible** (Braille Institute), ambas sob a SIL Open Font License; licenças em `src/main/resources/web/fontes/OFL.txt`.
+- Retratos: pixel art original gerada no SpriteCook para este projeto (`spritecook-assets.json` guarda os ids das grades). Nenhum personagem canônico.

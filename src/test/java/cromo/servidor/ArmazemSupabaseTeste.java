@@ -77,18 +77,30 @@ public final class ArmazemSupabaseTeste {
     @Teste
     static void testeSalvarMandaUpsertComCabecalhos() {
         SupabaseFalso f = new SupabaseFalso();
-        ArmazemSupabase a = new ArmazemSupabase(URL, "chave-teste", f);
+        ArmazemSupabase a = new ArmazemSupabase(URL, "eyJchave-teste", f);
         a.salvar(new Mesa("XYZ234", "Noite", "s"));
         HttpRequest r = f.pedidos.get(0);
         Afirmar.igual("POST", r.method(), "método");
         Afirmar.verdade(r.uri().toString().equals(URL + "/rest/v1/mesas"), "uri: " + r.uri());
         Afirmar.verdade(r.headers().firstValue("Prefer").orElse("").contains("resolution=merge-duplicates"), "Prefer");
-        Afirmar.igual("chave-teste", r.headers().firstValue("apikey").orElse(""), "apikey");
-        Afirmar.igual("Bearer chave-teste", r.headers().firstValue("Authorization").orElse(""), "Authorization");
+        Afirmar.igual("eyJchave-teste", r.headers().firstValue("apikey").orElse(""), "apikey");
+        Afirmar.igual("Bearer eyJchave-teste", r.headers().firstValue("Authorization").orElse(""), "Authorization");
         Map<String, Object> linha = Json.comoMapa(((List<?>) Json.ler(corpo(r))).get(0));
         Afirmar.igual("XYZ234", Json.texto(linha, "codigo", ""), "código no corpo");
         Afirmar.verdade(linha.get("dados") instanceof Map<?, ?>, "dados é objeto");
         Afirmar.igual("Supabase (abcd.supabase.co)", a.descricao(), "descrição sem chave");
+    }
+
+    @Teste
+    static void testeChaveNovaVaiSoNoApikey() {
+        SupabaseFalso f = new SupabaseFalso();
+        new ArmazemSupabase(URL, "sb_secret_abc", f).salvar(new Mesa("XYZ234", "Noite", "s"));
+        new ArmazemSupabase(URL, "eyJhbGciOi.x.y", f).salvar(new Mesa("XYZ235", "Noite", "s"));
+        HttpRequest nova = f.pedidos.get(0), antiga = f.pedidos.get(1);
+        Afirmar.igual("sb_secret_abc", nova.headers().firstValue("apikey").orElse(""), "apikey da chave nova");
+        Afirmar.verdade(nova.headers().firstValue("Authorization").isEmpty(), "chave nova não vai no Authorization");
+        Afirmar.igual("Bearer eyJhbGciOi.x.y", antiga.headers().firstValue("Authorization").orElse(""),
+                "chave antiga (JWT) continua no Authorization");
     }
 
     @Teste

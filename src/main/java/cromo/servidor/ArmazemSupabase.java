@@ -55,10 +55,14 @@ public final class ArmazemSupabase implements Armazem {
     }
 
     private HttpRequest.Builder pedido(String caminho) {
-        return HttpRequest.newBuilder(URI.create(url + caminho))
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(url + caminho))
                 .timeout(Duration.ofSeconds(15))
-                .header("apikey", chave)
-                .header("Authorization", "Bearer " + chave);
+                .header("apikey", chave);
+        // A chave antiga (service_role) é um JWT e vai também como Bearer; a nova (sb_secret_...) só no apikey.
+        if (!chave.startsWith("sb_")) {
+            b.header("Authorization", "Bearer " + chave);
+        }
+        return b;
     }
 
     private Resposta enviar(HttpRequest r) {
