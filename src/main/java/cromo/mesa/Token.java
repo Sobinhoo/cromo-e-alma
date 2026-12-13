@@ -12,7 +12,7 @@ public final class Token {
     public String tipo = "pc";
     public String refId = "";
     public String nome = "";
-    public String cor = "#19f0ff";
+    public String cor = "#e6e1d6";
     public int x;
     public int y;
     public boolean oculto;

@@ -183,7 +183,7 @@ final class AcoesMapa {
             t.tipo = "npc";
             t.refId = n.id;
             t.nome = n.nome;
-            t.cor = "#ff4d5e";
+            t.cor = "#e0483a";
             t.oculto = Json.logico(a, "oculto", false);
         } else {
             Ficha f = mesa.fichas.get(ref);
@@ -201,7 +201,7 @@ final class AcoesMapa {
             t.refId = f.id;
             t.nome = f.nome;
             Jogador dono = mesa.jogadores.get(f.donoId);
-            t.cor = dono != null && dono.mestre() ? "#ffc44d" : "#19f0ff";
+            t.cor = dono != null && dono.mestre() ? "#f0ad2e" : "#e6e1d6";
         }
         mesa.tokens.put(t.id, t);
     }

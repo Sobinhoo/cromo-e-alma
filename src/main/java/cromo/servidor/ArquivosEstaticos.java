@@ -23,6 +23,7 @@ public final class ArquivosEstaticos implements HttpHandler {
             Map.entry("jpg", "image/jpeg"),
             Map.entry("ico", "image/x-icon"),
             Map.entry("woff2", "font/woff2"),
+            Map.entry("ttf", "font/ttf"),
             Map.entry("txt", "text/plain; charset=utf-8"));
 
     @Override

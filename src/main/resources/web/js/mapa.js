@@ -3,13 +3,14 @@ import { acao, catalogo, toast } from './api.js';
 import { assinar } from './estado.js';
 import { registrarPainel } from './mesa.js';
 import { montarEditor } from './editor-mapa.js';
-import { CASA, COD } from './grade.js';
+import { CASA, COD, cor, alfa, FONTE } from './grade.js';
 
 export { CASA, COD };
 
 registrarPainel('mapa', alvo => montarMapa(alvo));
 
-const TONS_PISO = ['#0e1626', '#101a2b', '#0d1422', '#111c2e', '#0f1828', '#12182a', '#0e1a26', '#141a2c', '#0c1524', '#13192b'];
+/** Tons de piso: concreto de rua, levemente variados. */
+const TONS_PISO = ['#24272b', '#26292d', '#222529', '#27292c', '#232628', '#25272a', '#212427', '#282a2e', '#232528', '#26282b'];
 const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Mesmas faixas do servidor (Combate.faixaPorDistancia). */
@@ -175,7 +176,7 @@ export function montarMapa(alvo) {
       canvas.height = Math.round(h * dpr);
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#05070d';
+    g.fillStyle = '#0f1012';
     g.fillRect(0, 0, w, h);
     if (!mapa) return;
     if (mapaCentrado !== mapa.id) centralizar();
@@ -190,7 +191,7 @@ export function montarMapa(alvo) {
     g.scale(vista.z, vista.z);
 
     if (mestre) {
-      g.strokeStyle = 'rgba(125, 142, 163, .25)';
+      g.strokeStyle = alfa('fuligem', .25);
       g.lineWidth = 1 / vista.z;
       g.strokeRect(0, 0, L * CASA, A * CASA);
     }
@@ -201,9 +202,9 @@ export function montarMapa(alvo) {
         desenharCasa(x, y, dec.cel[i], dec.piso[i]);
       }
     }
-    // Paredes: borda neon só onde encosta em algo que não é parede.
+    // Paredes: borda de giz só onde encosta em algo que não é parede.
     g.lineCap = 'square';
-    for (const [largura, cor] of [[6, 'rgba(25, 240, 255, .16)'], [2, '#19f0ff']]) {
+    for (const [largura, cor] of [[5, 'rgba(0, 0, 0, .35)'], [2, alfa('giz', .7)]]) {
       g.strokeStyle = cor;
       g.lineWidth = largura;
       g.beginPath();
@@ -230,16 +231,16 @@ export function montarMapa(alvo) {
         }
       }
     }
-    g.font = '600 11px "Segoe UI", system-ui, sans-serif';
+    g.font = `700 11px ${FONTE}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     for (const r of mapa.rotulos) {
       if (!visivel(r.x, r.y)) continue;
       const tx = (r.x + 0.5) * CASA, ty = (r.y + 0.5) * CASA;
       const largura = g.measureText(r.texto).width + 8;
-      g.fillStyle = 'rgba(5, 7, 13, .8)';
+      g.fillStyle = alfa('concreto', .85);
       g.fillRect(tx - largura / 2, ty - 8, largura, 16);
-      g.fillStyle = '#ffc44d';
+      g.fillStyle = cor('sodio');
       g.fillText(r.texto, tx, ty);
     }
     if (ferramenta && ferramenta.desenhar) ferramenta.desenhar(g);
@@ -251,32 +252,32 @@ export function montarMapa(alvo) {
   function desenharCasa(x, y, c, piso) {
     const px = x * CASA, py = y * CASA;
     if (c === COD.VAZIO) return;
-    g.fillStyle = c === COD.PAREDE ? '#0a2029' : TONS_PISO[piso] || TONS_PISO[0];
+    g.fillStyle = c === COD.PAREDE ? '#3a3e45' : TONS_PISO[piso] || TONS_PISO[0];
     g.fillRect(px, py, CASA, CASA);
     if (c !== COD.PAREDE) {
-      g.strokeStyle = 'rgba(25, 240, 255, .06)';
+      g.strokeStyle = 'rgba(0, 0, 0, .22)';
       g.lineWidth = 1;
       g.strokeRect(px + 0.5, py + 0.5, CASA - 1, CASA - 1);
     }
     if (c === COD.MEIA) {
       g.save();
       g.setLineDash([4, 3]);
-      g.strokeStyle = 'rgba(25, 240, 255, .85)';
+      g.strokeStyle = alfa('giz', .75);
       g.lineWidth = 2;
       g.strokeRect(px + 6, py + 6, CASA - 12, CASA - 12);
       g.restore();
     } else if (c === COD.TOTAL) {
-      g.fillStyle = 'rgba(25, 240, 255, .2)';
+      g.fillStyle = alfa('giz', .18);
       g.fillRect(px + 5, py + 5, CASA - 10, CASA - 10);
-      g.strokeStyle = '#19f0ff';
+      g.strokeStyle = alfa('giz', .85);
       g.lineWidth = 2;
       g.strokeRect(px + 5, py + 5, CASA - 10, CASA - 10);
     } else if (c === COD.PORTA || c === COD.ABERTA) {
       const L = mapa.largura;
       const parede = (nx, ny) => dentro(nx, ny) && dec.cel[ny * L + nx] === COD.PAREDE;
       const horizontal = parede(x - 1, y) || parede(x + 1, y);
-      g.fillStyle = '#ffc44d';
-      g.strokeStyle = '#ffc44d';
+      g.fillStyle = cor('sodio');
+      g.strokeStyle = cor('sodio');
       g.lineWidth = 2;
       if (c === COD.PORTA) {
         if (horizontal) g.fillRect(px + 2, py + CASA / 2 - 4, CASA - 4, 8);
@@ -297,7 +298,7 @@ export function montarMapa(alvo) {
       g.beginPath();
       g.rect(px, py, CASA, CASA);
       g.clip();
-      g.strokeStyle = 'rgba(255, 43, 214, .45)';
+      g.strokeStyle = alfa('sangue', .5);
       g.lineWidth = 4;
       g.beginPath();
       for (let k = -CASA; k < CASA * 2; k += 10) { g.moveTo(px + k, py); g.lineTo(px + k + CASA, py + CASA); }
@@ -309,7 +310,7 @@ export function montarMapa(alvo) {
   function desenharTokens(t) {
     const daVez = v.iniciativa.ordem.length ? v.iniciativa.ordem[v.iniciativa.indice] : null;
     const raio = CASA * 0.36;
-    g.font = '700 14px "Segoe UI", system-ui, sans-serif';
+    g.font = `700 14px ${FONTE}`;
     for (const tk of tokensDoMapa()) {
       if (!visivel(tk.x, tk.y) && !meu(tk)) continue;
       const cx = (tk.x + 0.5) * CASA, cy = (tk.y + 0.5) * CASA;
@@ -317,13 +318,13 @@ export function montarMapa(alvo) {
       g.globalAlpha = est.caido ? 0.45 : tk.oculto ? 0.6 : 1;
       if (tk.id === daVez) {
         const pulso = semMovimento.matches ? 0 : Math.sin(t / 220) * 2;
-        g.strokeStyle = '#ffc44d';
+        g.strokeStyle = cor('sodio');
         g.lineWidth = 2;
         g.beginPath();
         g.arc(cx, cy, CASA * 0.5 + pulso, 0, Math.PI * 2);
         g.stroke();
       }
-      g.fillStyle = '#0c1120';
+      g.fillStyle = cor('reboco');
       g.beginPath();
       g.arc(cx, cy, raio, 0, Math.PI * 2);
       g.fill();
@@ -348,7 +349,7 @@ export function montarMapa(alvo) {
       g.fillStyle = tk.cor;
       g.fillText((est.nome || '?').trim().charAt(0).toUpperCase() || '?', cx, cy + 1);
       if (est.caido) {
-        g.strokeStyle = '#ff4d5e';
+        g.strokeStyle = cor('sangue');
         g.lineWidth = 2.5;
         g.beginPath();
         g.moveTo(cx - raio * 0.6, cy - raio * 0.6); g.lineTo(cx + raio * 0.6, cy + raio * 0.6);
@@ -365,27 +366,27 @@ export function montarMapa(alvo) {
     const bx = vista.ox + (regua.x1 + 0.5) * s, by = vista.oy + (regua.y1 + 0.5) * s;
     g.save();
     g.setLineDash([6, 4]);
-    g.strokeStyle = '#ff2bd6';
+    g.strokeStyle = cor('sodio');
     g.lineWidth = 2;
     g.beginPath();
     g.moveTo(ax, ay);
     g.lineTo(bx, by);
     g.stroke();
     g.setLineDash([]);
-    g.fillStyle = '#ff2bd6';
+    g.fillStyle = cor('sodio');
     g.beginPath();
     g.arc(bx, by, 4, 0, Math.PI * 2);
     g.fill();
     const texto = textoRegua();
-    g.font = '600 13px "Segoe UI", system-ui, sans-serif';
+    g.font = `700 13px ${FONTE}`;
     const largura = g.measureText(texto).width + 14;
     const lx = Math.min(canvas.clientWidth - largura - 4, bx + 12), ly = Math.max(4, by - 30);
-    g.fillStyle = 'rgba(5, 7, 13, .92)';
+    g.fillStyle = alfa('concreto', .94);
     g.fillRect(lx, ly, largura, 22);
-    g.strokeStyle = '#ff2bd6';
+    g.strokeStyle = cor('sodio');
     g.lineWidth = 1;
     g.strokeRect(lx + 0.5, ly + 0.5, largura - 1, 21);
-    g.fillStyle = '#ffffff';
+    g.fillStyle = cor('giz');
     g.textAlign = 'left';
     g.textBaseline = 'middle';
     g.fillText(texto, lx + 7, ly + 11);

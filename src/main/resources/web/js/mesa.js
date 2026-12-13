@@ -57,7 +57,7 @@ export function abrirMesa(raiz, entrada) {
 
   const esquerda = el('aside', { class: 'col-esquerda painel', id: 'col-iniciativa', 'aria-label': 'Iniciativa' },
     el('h2', {}, 'Iniciativa'), el('p', { class: 'vazio' }, 'Sem combate agora.'));
-  const centro = el('section', { class: 'col-centro painel', id: 'col-mapa', 'aria-label': 'Mapa' },
+  const centro = el('section', { class: 'col-centro painel faixa-sodio', id: 'col-mapa', 'aria-label': 'Mapa' },
     el('p', { class: 'vazio' }, 'Nenhum mapa aberto.'));
 
   const listaAbas = el('div', { class: 'abas', role: 'tablist' });
@@ -65,7 +65,20 @@ export function abrirMesa(raiz, entrada) {
   const faixa = el('div', { class: 'faixa-topo' });
   const direita = el('section', { class: 'col-direita painel' }, faixa, listaAbas, conteudo);
 
-  raiz.append(el('div', { class: 'mesa' }, topo, esquerda, centro, direita));
+  // No celular (abaixo de 760 px) só uma coluna aparece por vez; esta barra escolhe qual.
+  const mesaEl = el('div', { class: 'mesa', 'data-vista': 'painel' });
+  const vistas = el('nav', { class: 'vistas', 'aria-label': 'O que mostrar' });
+  for (const [id, rotulo] of [['painel', 'Ficha e chat'], ['mapa', 'Mapa'], ['iniciativa', 'Iniciativa']]) {
+    const b = el('button', { class: 'botao fino', type: 'button', 'aria-pressed': String(id === 'painel') }, rotulo);
+    b.addEventListener('click', () => {
+      mesaEl.dataset.vista = id;
+      for (const outro of vistas.children) outro.setAttribute('aria-pressed', String(outro === b));
+      window.dispatchEvent(new Event('resize'));
+    });
+    vistas.append(b);
+  }
+  mesaEl.append(topo, vistas, esquerda, centro, direita);
+  raiz.append(mesaEl);
   if (paineisColuna.iniciativa) paineisColuna.iniciativa(limpar(esquerda));
   if (paineisColuna.mapa) paineisColuna.mapa(limpar(centro));
   if (paineisColuna.relogios) paineisColuna.relogios(faixa);
