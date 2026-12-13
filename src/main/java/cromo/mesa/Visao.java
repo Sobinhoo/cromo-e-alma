@@ -96,7 +96,12 @@ public final class Visao {
             List<Object> npcs = new ArrayList<>();
             for (Npc n : mesa.npcs.values()) {
                 if (mestre) {
-                    npcs.add(n.paraMapa());
+                    Map<String, Object> nm = n.paraMapa();
+                    Ameaca am = c.ameacas.get(n.ameacaId);
+                    if (n.nivel.isEmpty() && am != null) {
+                        nm.put("nivel", am.nivel()); // NPC salvo antes do campo existir
+                    }
+                    npcs.add(nm);
                 } else {
                     Map<String, Object> nm = new LinkedHashMap<>();
                     nm.put("id", n.id);

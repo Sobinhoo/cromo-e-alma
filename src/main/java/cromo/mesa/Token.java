@@ -16,6 +16,8 @@ public final class Token {
     public int x;
     public int y;
     public boolean oculto;
+    /** Id do retrato (web/img/retratos); vazio desenha a letra. */
+    public String retrato = "";
 
     public boolean ehPc() {
         return "pc".equals(tipo);
@@ -32,6 +34,7 @@ public final class Token {
         m.put("x", x);
         m.put("y", y);
         m.put("oculto", oculto);
+        m.put("retrato", retrato);
         return m;
     }
 
@@ -46,6 +49,8 @@ public final class Token {
         t.x = Json.inteiro(m, "x", 0);
         t.y = Json.inteiro(m, "y", 0);
         t.oculto = Json.logico(m, "oculto", false);
+        String r = Json.texto(m, "retrato", "");
+        t.retrato = cromo.regras.Retratos.existe(r) ? r : "";
         return t;
     }
 }

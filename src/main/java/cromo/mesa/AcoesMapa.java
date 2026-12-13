@@ -184,6 +184,8 @@ final class AcoesMapa {
             t.refId = n.id;
             t.nome = n.nome;
             t.cor = "#e0483a";
+            String r = cromo.regras.Retratos.daFaccao(am.faccao());
+            t.retrato = r == null ? "" : r;
             t.oculto = Json.logico(a, "oculto", false);
         } else {
             Ficha f = mesa.fichas.get(ref);
@@ -202,6 +204,7 @@ final class AcoesMapa {
             t.nome = f.nome;
             Jogador dono = mesa.jogadores.get(f.donoId);
             t.cor = dono != null && dono.mestre() ? "#f0ad2e" : "#e6e1d6";
+            t.retrato = cromo.regras.Retratos.daFicha(f);
         }
         mesa.tokens.put(t.id, t);
     }

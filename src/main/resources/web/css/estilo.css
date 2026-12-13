@@ -323,7 +323,28 @@ input.codigo { text-transform: uppercase; font-size: 1.2rem; }
 .ficha-seletor { display: flex; gap: .4rem; margin-bottom: .6rem; }
 .ficha-seletor:empty { display: none; }
 .ficha-vazia { text-align: center; padding: 2rem 0; }
-.ficha-cabeca { margin-bottom: .4rem; }
+.ficha-cabeca { margin-bottom: .4rem; display: grid; grid-template-columns: auto 1fr; column-gap: .8rem; align-items: center; }
+.ficha-cabeca > .retrato-botao { grid-row: span 2; }
+.retrato-botao {
+  width: 4rem; height: 4rem; padding: 0; border-radius: 50%; overflow: hidden;
+  border: 3px solid var(--junta); background: var(--reboco-2); color: var(--fuligem);
+  display: grid; place-items: center; font: inherit; font-size: .75rem;
+}
+button.retrato-botao { cursor: pointer; }
+button.retrato-botao:hover { border-color: var(--sodio); }
+.retrato-ficha, .galeria-item img { image-rendering: pixelated; display: block; }
+.retrato-ficha { width: 100%; height: 100%; }
+.galeria { width: min(46rem, 94vw); max-height: 88vh; overflow: auto; color: var(--giz); }
+.galeria::backdrop { background: rgba(10, 11, 13, .8); }
+.galeria h3 { margin: 1rem 0 .4rem; color: var(--fuligem); }
+.galeria-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: .5rem; }
+.galeria-item {
+  font: inherit; font-size: .75rem; color: var(--giz); background: var(--reboco-2); cursor: pointer;
+  border: 2px solid var(--junta); border-radius: var(--raio); padding: .4rem; display: grid; justify-items: center; gap: .3rem;
+}
+.galeria-item img { border-radius: 50%; }
+.galeria-item:hover { border-color: var(--sodio); }
+.galeria-item[aria-pressed="true"] { border-color: var(--sodio); background: rgba(240, 173, 46, .12); }
 .ficha-nome { font-size: 1.3rem; font-weight: 700; background: none; border: 0; border-bottom: 1px solid var(--junta); padding: .1rem 0; margin: 0; }
 .ficha-sub { color: var(--fuligem); margin: .2rem 0 0; font-size: .85rem; }
 .alerta { border-left: 3px solid var(--sodio); background: rgba(240, 173, 46, .08); color: var(--sodio); padding: .4rem .6rem; margin: .4rem 0; }

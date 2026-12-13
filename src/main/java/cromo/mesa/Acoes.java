@@ -76,6 +76,7 @@ public final class Acoes {
                 }
                 f.atualizarDe(dadosFicha);
                 f.limitar();
+                atualizarRetratos(mesa, f);
                 if (dadosFicha.containsKey("quickhacks")) {
                     List<String> valem = Derivados.calcular(f, c).quickhacksCarregados();
                     f.quickhacks.clear();
@@ -114,6 +115,7 @@ public final class Acoes {
                     throw new AcaoNegada("Arquétipo desconhecido");
                 }
                 Criacao.aplicarArquetipo(f, arq);
+                atualizarRetratos(mesa, f);
                 f.ramAtual = Derivados.calcular(f, c).ramMax();
             }
             case "ficha.implante" -> {
@@ -421,5 +423,15 @@ public final class Acoes {
 
     static int faixa(int v, int min, int max) {
         return Math.max(min, Math.min(max, v));
+    }
+
+    /** Os tokens de PC da ficha mostram o retrato dela (o escolhido ou o do arquétipo). */
+    static void atualizarRetratos(Mesa mesa, Ficha f) {
+        String r = cromo.regras.Retratos.daFicha(f);
+        for (Token t : mesa.tokens.values()) {
+            if (t.ehPc() && t.refId.equals(f.id)) {
+                t.retrato = r;
+            }
+        }
     }
 }

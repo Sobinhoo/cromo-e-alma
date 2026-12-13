@@ -38,6 +38,8 @@ public final class Ficha {
     public String estiloVida = "Cápsula";
     public String planoTrauma = "";
     public String notas = "";
+    /** Id de um retrato do índice; vazio usa o do arquétipo. */
+    public String retrato = "";
     /** Reputação com facções, de -3 a +3 (0 não é guardado). Só o mestre altera. */
     public final Map<String, Integer> reputacao = new java.util.TreeMap<>();
     /** Último dano sofrido, para a Adrenalina poder reduzi-lo. */
@@ -133,6 +135,7 @@ public final class Ficha {
         m.put("planoTrauma", planoTrauma);
         m.put("reputacao", new java.util.LinkedHashMap<String, Object>(reputacao));
         m.put("notas", notas);
+        m.put("retrato", retrato);
         m.put("ultimoDano", ultimoDano);
         return m;
     }
@@ -200,6 +203,10 @@ public final class Ficha {
         if (m.containsKey("estiloVida")) estiloVida = Json.texto(m, "estiloVida", estiloVida);
         if (m.containsKey("planoTrauma")) planoTrauma = Json.texto(m, "planoTrauma", planoTrauma);
         if (m.containsKey("notas")) notas = Json.texto(m, "notas", notas);
+        if (m.containsKey("retrato")) {
+            String r = Json.texto(m, "retrato", retrato);
+            if (r.isEmpty() || Retratos.existe(r)) retrato = r;
+        }
         if (m.containsKey("reputacao")) {
             reputacao.clear();
             Json.mapa(m, "reputacao").forEach((k, v) -> {

@@ -21,6 +21,7 @@ public final class TestesMain {
         cromo.regras.CombateTeste.class,
         cromo.regras.CiberpsiqueTeste.class,
         cromo.regras.NetrunningTeste.class,
+        cromo.regras.RetratosTeste.class,
         cromo.mesa.AcoesTeste.class,
         cromo.mesa.MapaTeste.class,
         cromo.mesa.MestreTeste.class,

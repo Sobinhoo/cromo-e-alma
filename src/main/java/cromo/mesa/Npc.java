@@ -16,6 +16,8 @@ public final class Npc {
     public int blindagem;
     public boolean caido;
     public String notas = "";
+    /** Capanga, Tenente, Elite ou Chefão (do catálogo), para o selo no token. */
+    public String nivel = "";
 
     public static Npc de(Ameaca a) {
         Npc n = new Npc();
@@ -23,6 +25,7 @@ public final class Npc {
         n.nome = a.nome();
         n.caixasTotal = Math.max(1, a.caixasTotal());
         n.blindagem = Math.max(0, a.blindagem());
+        n.nivel = a.nivel() == null ? "" : a.nivel();
         return n;
     }
 
@@ -44,6 +47,7 @@ public final class Npc {
         m.put("blindagem", blindagem);
         m.put("caido", caido);
         m.put("notas", notas);
+        m.put("nivel", nivel);
         return m;
     }
 
@@ -57,6 +61,7 @@ public final class Npc {
         n.blindagem = Math.max(0, Json.inteiro(m, "blindagem", 0));
         n.caido = Json.logico(m, "caido", false);
         n.notas = Json.texto(m, "notas", "");
+        n.nivel = Json.texto(m, "nivel", "");
         return n;
     }
 }

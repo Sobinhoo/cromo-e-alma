@@ -193,4 +193,39 @@ public final class MapaTeste {
         Afirmar.igual(json, Json.escrever(copia.paraMapa()), "ida e volta com mapa, névoa e tokens");
         Afirmar.verdade(copia.mapas.get(c.mapa().id).revelada(2, 1), "névoa preservada");
     }
+
+    @Teste
+    static void testeTokenNpcPegaRetratoDaFaccao() {
+        Cena c = montar();
+        ap(c.mesa(), c.mestre(), acao("tipo", "token.criar", "mapaId", c.mapa().id, "tipoToken", "npc",
+                "refId", "maelstrom-capanga", "x", 2, "y", 2));
+        Token t = c.mesa().tokens.values().stream().filter(o -> !o.ehPc()).findFirst().orElseThrow();
+        Afirmar.igual("faccao-maelstrom", t.retrato, "retrato do NPC");
+        Afirmar.igual("Capanga", c.mesa().npcs.get(t.refId).nivel, "nível do NPC");
+        Afirmar.igual("faccao-maelstrom", Token.deMapa(Json.comoMapa(Json.ler(Json.escrever(t.paraMapa())))).retrato,
+                "retrato vai e volta no JSON");
+    }
+
+    @Teste
+    static void testeTokenPcPegaRetratoDaFichaOuArquetipo() {
+        Cena c = montar();
+        Afirmar.igual("", c.token().retrato, "ficha sem arquétipo nem retrato");
+        ap(c.mesa(), c.rina(), acao("tipo", "ficha.arquetipo", "fichaId", c.ficha().id, "arquetipoId", "netrunner"));
+        Afirmar.igual("arquetipo-netrunner", c.token().retrato, "segue o arquétipo");
+        ap(c.mesa(), c.rina(), acao("tipo", "ficha.atualizar", "fichaId", c.ficha().id,
+                "ficha", Map.of("retrato", "extra-civil")));
+        Afirmar.igual("extra-civil", c.ficha().retrato, "ficha guardou");
+        Afirmar.igual("extra-civil", c.token().retrato, "token existente mudou");
+    }
+
+    @Teste
+    static void testeNpcAntigoSemNivelGanhaONivelDoCatalogo() {
+        Cena c = montar();
+        ap(c.mesa(), c.mestre(), acao("tipo", "token.criar", "mapaId", c.mapa().id, "tipoToken", "npc",
+                "refId", "tyger-tenente", "x", 2, "y", 2));
+        Npc n = c.mesa().npcs.values().iterator().next();
+        n.nivel = ""; // NPC salvo pela v1, antes do campo existir
+        Map<String, Object> npc = Json.comoMapa(Json.lista(Visao.para(c.mesa(), c.mestre().id(), C), "npcs").get(0));
+        Afirmar.igual("Tenente", Json.texto(npc, "nivel", ""), "o mestre vê o nível do catálogo");
+    }
 }

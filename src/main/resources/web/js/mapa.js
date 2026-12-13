@@ -38,7 +38,27 @@ export function estadoToken(v, t) {
   if (!n) return { fracao: 0, caido: false, nome: t.nome };
   // Para os jogadores o servidor não manda os números do NPC: só se ele caiu.
   const fracao = n.caixasTotal ? n.ferimentos / n.caixasTotal : (n.caido ? 1 : 0);
-  return { fracao, caido: n.caido, nome: n.nome };
+  return { fracao, caido: n.caido, nome: n.nome, nivel: n.nivel || '' };
+}
+
+/** Traços do selo de nível no token do NPC. */
+export function tracosNivel(nivel) {
+  return { Tenente: 1, Elite: 2, 'Chefão': 3 }[nivel] || 0;
+}
+
+/** Retratos já pedidos ao servidor (id → imagem). A imagem só desenha depois de carregar. */
+const retratos = new Map();
+const aoCarregarRetrato = new Set();
+function retrato(id) {
+  if (!id || !/^[a-z0-9-]{1,40}$/.test(id)) return null;
+  let img = retratos.get(id);
+  if (!img) {
+    img = new Image();
+    img.onload = () => { for (const f of aoCarregarRetrato) f(); };
+    img.src = `/img/retratos/${id}.png`;
+    retratos.set(id, img);
+  }
+  return img.complete && img.naturalWidth ? img : null;
 }
 
 const cache = new WeakMap();
@@ -119,6 +139,7 @@ export function montarMapa(alvo) {
     redesenhar: () => redesenhar(),
   };
 
+  aoCarregarRetrato.add(() => redesenhar());
   function redesenhar() {
     if (!pedidoQuadro) pedidoQuadro = requestAnimationFrame(quadro);
   }
@@ -309,13 +330,13 @@ export function montarMapa(alvo) {
 
   function desenharTokens(t) {
     const daVez = v.iniciativa.ordem.length ? v.iniciativa.ordem[v.iniciativa.indice] : null;
-    const raio = CASA * 0.36;
+    const raio = CASA * 0.4;
     g.font = `700 14px ${FONTE}`;
     for (const tk of tokensDoMapa()) {
       if (!visivel(tk.x, tk.y) && !meu(tk)) continue;
       const cx = (tk.x + 0.5) * CASA, cy = (tk.y + 0.5) * CASA;
       const est = estadoToken(v, tk);
-      g.globalAlpha = est.caido ? 0.45 : tk.oculto ? 0.6 : 1;
+      g.globalAlpha = est.caido ? 0.55 : tk.oculto ? 0.4 : 1;
       if (tk.id === daVez) {
         const pulso = semMovimento.matches ? 0 : Math.sin(t / 220) * 2;
         g.strokeStyle = cor('sodio');
@@ -338,16 +359,37 @@ export function montarMapa(alvo) {
       g.strokeStyle = 'rgba(255, 255, 255, .08)';
       g.lineWidth = 3;
       g.beginPath();
-      g.arc(cx, cy, raio + 4, 0, Math.PI * 2);
+      g.arc(cx, cy, raio + 3, 0, Math.PI * 2);
       g.stroke();
       if (est.fracao > 0) {
         g.strokeStyle = corFerimento(est.fracao);
         g.beginPath();
-        g.arc(cx, cy, raio + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, est.fracao));
+        g.arc(cx, cy, raio + 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, est.fracao));
         g.stroke();
       }
-      g.fillStyle = tk.cor;
-      g.fillText((est.nome || '?').trim().charAt(0).toUpperCase() || '?', cx, cy + 1);
+      const img = retrato(tk.retrato);
+      if (img) {
+        g.save();
+        g.beginPath();
+        g.arc(cx, cy, raio - 1, 0, Math.PI * 2);
+        g.clip();
+        g.imageSmoothingEnabled = false;
+        if (est.caido) g.filter = 'grayscale(1)';
+        g.drawImage(img, cx - raio, cy - raio, raio * 2, raio * 2);
+        g.restore();
+      } else {
+        g.fillStyle = tk.cor;
+        g.fillText((est.nome || '?').trim().charAt(0).toUpperCase() || '?', cx, cy + 1);
+      }
+      const tracos = tracosNivel(est.nivel);
+      if (tracos) {
+        // Selo de nível: placa de reboco no canto inferior direito com 1 a 3 traços de sódio.
+        const sx = cx + raio * 0.55, sy = cy + raio * 0.55, larg = 4 + tracos * 3;
+        g.fillStyle = cor('reboco');
+        g.fillRect(sx - 1, sy - 1, larg, 8);
+        g.fillStyle = cor('sodio');
+        for (let i = 0; i < tracos; i++) g.fillRect(sx + 1 + i * 3, sy + 1, 2, 4);
+      }
       if (est.caido) {
         g.strokeStyle = cor('sangue');
         g.lineWidth = 2.5;

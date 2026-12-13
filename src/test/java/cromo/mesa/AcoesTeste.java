@@ -297,4 +297,19 @@ public final class AcoesTeste {
         Afirmar.verdade(copia.verificarSenha("neon"), "senha preservada");
         Afirmar.igual(a.id(), copia.entrar("Kai", a.token(), null).id(), "token preservado");
     }
+
+    @Teste
+    static void testeRetratoInvalidoEhIgnorado() {
+        Mesa m = new Mesa("RETR01", "Retrato", "neon");
+        Jogador rina = m.entrar("Rina", null, null);
+        Ficha f = criarFicha(m, rina);
+        Acoes.aplicar(m, rina.id(), acao("tipo", "ficha.atualizar", "fichaId", f.id, "ficha", Map.of("retrato", "extra-civil")),
+                new DadosAleatorios(), C);
+        for (String ruim : new String[] {"../../x", "nao-existe", "a".repeat(5000)}) {
+            Acoes.aplicar(m, rina.id(), acao("tipo", "ficha.atualizar", "fichaId", f.id, "ficha", Map.of("retrato", ruim)),
+                    new DadosAleatorios(), C);
+            Afirmar.igual("extra-civil", f.retrato, "ignorou " + ruim.substring(0, Math.min(12, ruim.length())));
+        }
+        Afirmar.igual("extra-civil", Ficha.deMapa(f.paraMapa()).retrato, "retrato vai e volta");
+    }
 }

@@ -89,6 +89,63 @@ function dono(v, f) {
   return j && !j.mestre ? ` (${j.nome})` : '';
 }
 
+// ---------------------------------------------------------------- Retrato
+
+let indiceRetratos = null;
+/** Lista de retratos (web/img/retratos/indice.json), pedida uma vez. */
+function carregarRetratos() {
+  if (!indiceRetratos) {
+    indiceRetratos = fetch('/img/retratos/indice.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
+  }
+  return indiceRetratos;
+}
+
+/** O retrato que a ficha mostra: o escolhido, senão o do arquétipo (mesma regra do servidor). */
+function retratoDaFicha(f, lista) {
+  if (f.retrato && lista.some(r => r.id === f.retrato)) return f.retrato;
+  const arq = 'arquetipo-' + (f.arquetipo || '');
+  return lista.some(r => r.id === arq) ? arq : '';
+}
+
+function cabecaRetrato(f, editavel) {
+  const img = el('img', { class: 'retrato-ficha', alt: '', width: 64, height: 64, hidden: true });
+  const caixa = editavel
+    ? el('button', { class: 'retrato-botao', type: 'button', title: 'Trocar o retrato', 'aria-label': 'Trocar o retrato',
+        onclick: () => abrirGaleria(f) }, img, el('span', { class: 'retrato-vazio' }, 'Retrato'))
+    : el('span', { class: 'retrato-botao' }, img);
+  carregarRetratos().then(lista => {
+    const id = retratoDaFicha(f, lista);
+    if (!id) return;
+    img.src = `/img/retratos/${id}.png`;
+    img.hidden = false;
+    caixa.querySelector('.retrato-vazio')?.remove();
+  });
+  return caixa;
+}
+
+async function abrirGaleria(f) {
+  const lista = await carregarRetratos();
+  const atual = retratoDaFicha(f, lista);
+  const ordem = ['arquetipo', 'extra', 'faccao'];
+  const titulos = { arquetipo: 'Arquétipos', extra: 'Gente da rua', faccao: 'Facções' };
+  const dlg = el('dialog', { class: 'painel galeria', 'aria-label': 'Escolher retrato' });
+  const fechar = () => { dlg.close(); dlg.remove(); };
+  dlg.append(el('header', { class: 'linha-titulo' }, el('h2', {}, 'Escolher retrato'), el('span', { class: 'espaco' }),
+    el('button', { class: 'botao fino', type: 'button', onclick: fechar }, 'Fechar')));
+  for (const grupo of ordem) {
+    const itens = lista.filter(r => r.grupo === grupo);
+    if (!itens.length) continue;
+    dlg.append(el('h3', {}, titulos[grupo]), el('div', { class: 'galeria-grade' }, itens.map(r =>
+      el('button', { type: 'button', class: 'galeria-item', 'aria-pressed': String(r.id === atual), title: r.nome,
+        onclick: () => { salvar(f.id, { retrato: r.id }); toast(`Retrato: ${r.nome}`); fechar(); } },
+        el('img', { src: `/img/retratos/${r.id}.png`, alt: '', width: 64, height: 64, loading: 'lazy' }),
+        el('span', {}, r.nome)))));
+  }
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg);
+  dlg.showModal();
+}
+
 /** Salva campos da ficha 400 ms depois da última mudança. */
 const salvadores = new Map();
 function salvar(fichaId, parcial) {
@@ -123,6 +180,7 @@ export function renderFicha(container, f, cat, editavel) {
       onclick: () => { subAba = id; renderFicha(container, f, cat, editavel); } }, rotulo,
       id === 'arquivos' && naoLidos().length ? el('span', { class: 'contador pisca' }, String(naoLidos().length)) : null)));
   const cabeca = el('header', { class: 'ficha-cabeca' },
+    cabecaRetrato(f, editavel),
     editavel ? el('input', { class: 'ficha-nome', value: f.nome, maxlength: 60, 'aria-label': 'Nome do personagem',
       oninput: e => salvar(f.id, { nome: e.target.value }) }) : el('h2', { class: 'ficha-nome' }, f.nome),
     el('p', { class: 'ficha-sub' }, [
