@@ -1,0 +1,17 @@
+[
+  {
+    "asset_id": "7de7b994-79d9-480b-a07e-b9594f9fabf7",
+    "sha12": "a7e22ad067e6",
+    "label": "retratos-grade-1-faccoes-de-rua"
+  },
+  {
+    "asset_id": "33f37647-e483-4b36-9c6b-8247fa7651c1",
+    "sha12": "b55b8a5371b5",
+    "label": "retratos-grade-2-corporacoes-e-ameacas"
+  },
+  {
+    "asset_id": "42489bb5-d77a-4e43-9ef4-8597e223c75f",
+    "sha12": "aa269fd44a10",
+    "label": "retratos-grade-3-arquetipos-e-extras"
+  }
+]

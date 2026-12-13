@@ -1,0 +1,137 @@
+[
+  {
+    "id": "faccao-maelstrom",
+    "nome": "Maelstrom",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-tyger-claws",
+    "nome": "Tyger Claws",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-valentinos",
+    "nome": "Valentinos",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-6th-street",
+    "nome": "6th Street",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-animals",
+    "nome": "Animals",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-voodoo-boys",
+    "nome": "Voodoo Boys",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-scavengers",
+    "nome": "Scavengers",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-wraiths",
+    "nome": "Wraiths",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-aldecaldos",
+    "nome": "Aldecaldos",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-barghest",
+    "nome": "BARGHEST",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-ncpd",
+    "nome": "NCPD",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-maxtac",
+    "nome": "MaxTac",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-arasaka",
+    "nome": "Arasaka",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-militech",
+    "nome": "Militech",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-kang-tao",
+    "nome": "Kang Tao",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-ciberpsicopatas",
+    "nome": "Ciberpsicopatas",
+    "grupo": "faccao"
+  },
+  {
+    "id": "faccao-drones-e-mechs",
+    "nome": "Drones e Mechs",
+    "grupo": "faccao"
+  },
+  {
+    "id": "arquetipo-solo",
+    "nome": "Solo",
+    "grupo": "arquetipo"
+  },
+  {
+    "id": "arquetipo-netrunner",
+    "nome": "Netrunner",
+    "grupo": "arquetipo"
+  },
+  {
+    "id": "arquetipo-tecnico",
+    "nome": "Técnico",
+    "grupo": "arquetipo"
+  },
+  {
+    "id": "arquetipo-nomade",
+    "nome": "Nômade",
+    "grupo": "arquetipo"
+  },
+  {
+    "id": "arquetipo-rockeiro",
+    "nome": "Rockeiro",
+    "grupo": "arquetipo"
+  },
+  {
+    "id": "arquetipo-fixer",
+    "nome": "Fixer",
+    "grupo": "arquetipo"
+  },
+  {
+    "id": "extra-civil",
+    "nome": "Civil",
+    "grupo": "extra"
+  },
+  {
+    "id": "extra-corporativo",
+    "nome": "Corporativo",
+    "grupo": "extra"
+  },
+  {
+    "id": "extra-policial",
+    "nome": "Policial de rua",
+    "grupo": "extra"
+  },
+  {
+    "id": "extra-mercenario",
+    "nome": "Mercenário",
+    "grupo": "extra"
+  }
+]
