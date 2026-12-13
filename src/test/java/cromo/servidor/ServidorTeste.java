@@ -192,6 +192,20 @@ public final class ServidorTeste {
     }
 
     @Teste
+    static void testePingDizOEnderecoParaOsAmigos() throws Exception {
+        GerenciadorMesas g = new GerenciadorMesas(new ArmazemArquivos(Files.createTempDirectory("cromo-end")), C, new DadosAleatorios());
+        Servidor s = new Servidor(0, g, C);
+        s.definirEnderecoAmigos("http://26.1.2.3:7077");
+        s.iniciar();
+        Ambiente a = new Ambiente(s, g, "http://localhost:" + s.portaReal());
+        try {
+            Afirmar.igual("http://26.1.2.3:7077", Json.texto(json(get(a.base() + "/api/ping")), "endereco", ""), "endereço no ping");
+        } finally {
+            a.parar();
+        }
+    }
+
+    @Teste
     static void testePingRespondeMesmoSemCarregar() throws Exception {
         Ambiente a = subir(new ArmazemTeste.ArmazemFalso(Integer.MAX_VALUE));
         try {

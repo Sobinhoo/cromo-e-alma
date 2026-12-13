@@ -4,11 +4,12 @@ import './iniciativa.js';
 import './relogios.js';
 import './livro.js';
 import './mestre.js';
-import { entrarMesa, ultimaMesa, sessao, sessaoDaAba, sairDaMesa } from './api.js';
+import { descobrirEnderecoAmigos, entrarMesa, ultimaMesa, sessao, sessaoDaAba, sairDaMesa } from './api.js';
 import { mostrarInicio } from './inicio.js';
 import { abrirMesa } from './mesa.js';
 
 async function iniciar() {
+  await descobrirEnderecoAmigos();
   const raiz = document.getElementById('app');
   const linkMesa = (new URLSearchParams(location.search).get('mesa') || '').toUpperCase();
   const aba = sessaoDaAba();

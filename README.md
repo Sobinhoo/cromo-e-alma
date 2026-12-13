@@ -16,7 +16,7 @@ O sistema usa o **Pool de Rua**: Atributo + Perícia em d6, cada 5 ou 6 é um ac
 
 ## Como jogar
 
-Veja **[COMO-JOGAR.md](COMO-JOGAR.md)**. O jeito recomendado é pôr a mesa na internet de graça (Render + Supabase), com um link fixo e sem VPN. Também dá para rodar no seu PC. Os amigos só precisam de um navegador: o mestre cria a mesa com a **Mesa rápida** e manda o convite no grupo.
+Veja **[COMO-JOGAR.md](COMO-JOGAR.md)**. A mesa roda no PC do mestre e os amigos entram pelo Radmin VPN (grátis); o servidor mostra o endereço 26.x do Radmin e o convite já sai com ele. Também há arquivos prontos para a nuvem (Render + Supabase), mas o Render pede cartão. Os amigos só precisam de um navegador: o mestre cria a mesa com a **Mesa rápida** e manda o convite no grupo.
 
 ## Como compilar
 

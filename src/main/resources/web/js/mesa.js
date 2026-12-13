@@ -1,5 +1,5 @@
 import { el, limpar } from './dom.js';
-import { conectar, sessaoAtual, sairDaMesa, toast, textoConvite, copiar } from './api.js';
+import { conectar, sessaoAtual, sairDaMesa, toast, textoConvite, copiar, linkDaMesa } from './api.js';
 import { definir, assinar } from './estado.js';
 import { montarChat } from './chat.js';
 
@@ -34,7 +34,7 @@ export function abrirMesa(raiz, entrada) {
   const grupo = el('span', { class: 'grupo' });
   const botaoCodigo = el('button', { class: 'botao fino codigo', type: 'button', title: 'Copiar o link da mesa' }, codigo);
   botaoCodigo.addEventListener('click', async () => {
-    const link = `${location.origin}/?mesa=${codigo}`;
+    const link = linkDaMesa(codigo);
     try { await navigator.clipboard.writeText(link); toast('Link da mesa copiado.'); }
     catch { toast(`Código: ${codigo}`); }
   });

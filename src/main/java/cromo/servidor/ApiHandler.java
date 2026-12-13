@@ -25,6 +25,7 @@ public final class ApiHandler implements HttpHandler {
     private final CanaisSse canais;
     private final String catalogoJson;
     private final boolean confiarProxy;
+    private final String enderecoAmigos;
 
     /** Erro com status HTTP. */
     static final class ErroHttp extends RuntimeException {
@@ -37,6 +38,12 @@ public final class ApiHandler implements HttpHandler {
     }
 
     public ApiHandler(GerenciadorMesas gerenciador, CanaisSse canais, Catalogo catalogo, boolean confiarProxy) {
+        this(gerenciador, canais, catalogo, confiarProxy, "");
+    }
+
+    public ApiHandler(GerenciadorMesas gerenciador, CanaisSse canais, Catalogo catalogo, boolean confiarProxy,
+            String enderecoAmigos) {
+        this.enderecoAmigos = enderecoAmigos;
         this.confiarProxy = confiarProxy;
         this.gerenciador = gerenciador;
         this.canais = canais;
@@ -50,7 +57,8 @@ public final class ApiHandler implements HttpHandler {
         // partes: "", "api", ...
         try {
             if (partes.length == 3 && partes[2].equals("ping") && metodo.equals("GET")) {
-                responder(ex, 200, "{\"ok\":true,\"carregado\":" + gerenciador.carregado() + "}");
+                responder(ex, 200, Json.escrever(Map.of("ok", true, "carregado", gerenciador.carregado(),
+                        "endereco", enderecoAmigos)));
                 return;
             }
             if (partes.length == 3 && partes[2].equals("catalogo") && metodo.equals("GET")) {

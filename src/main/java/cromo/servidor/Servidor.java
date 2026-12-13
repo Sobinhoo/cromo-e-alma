@@ -16,11 +16,17 @@ public final class Servidor {
     private HttpServer http;
     private ExecutorService executor;
     private CanaisSse canais;
+    private String enderecoAmigos = "";
 
     public Servidor(int porta, GerenciadorMesas gerenciador, Catalogo catalogo) {
         this.porta = porta;
         this.gerenciador = gerenciador;
         this.catalogo = catalogo;
+    }
+
+    /** Endereço que os amigos usam (ex.: http://26.x.x.x:7077 do Radmin); o convite usa ele quando o mestre abriu pelo localhost. */
+    public void definirEnderecoAmigos(String endereco) {
+        this.enderecoAmigos = endereco == null ? "" : endereco;
     }
 
     public void iniciar() {
@@ -34,7 +40,8 @@ public final class Servidor {
         gerenciador.aoMudar((mesa, versao) -> canais.notificar(mesa));
         executor = Executors.newVirtualThreadPerTaskExecutor();
         http.setExecutor(executor);
-        http.createContext("/api/", new ApiHandler(gerenciador, canais, catalogo, "1".equals(System.getenv("CONFIAR_PROXY"))));
+        http.createContext("/api/", new ApiHandler(gerenciador, canais, catalogo, "1".equals(System.getenv("CONFIAR_PROXY")),
+                enderecoAmigos));
         http.createContext("/", new ArquivosEstaticos());
         http.start();
     }

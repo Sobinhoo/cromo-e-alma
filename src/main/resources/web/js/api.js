@@ -45,9 +45,26 @@ async function postar(url, corpo) {
   return dados;
 }
 
+let origemAmigos = location.origin;
+
+/** Quem abriu pelo localhost não pode mandar "localhost" aos amigos: pergunta ao servidor o endereço do Radmin. */
+export async function descobrirEnderecoAmigos() {
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
+  try {
+    const r = await fetch('/api/ping');
+    const d = await r.json();
+    if (d.endereco) origemAmigos = d.endereco;
+  } catch { /* fica o endereço do navegador */ }
+}
+
+/** Link da mesa para os amigos. */
+export function linkDaMesa(codigo) {
+  return `${origemAmigos}/?mesa=${codigo}`;
+}
+
 /** Texto pronto para colar no grupo dos amigos. */
 export function textoConvite(codigo) {
-  return `Bora jogar Cromo & Alma? Entra aqui: ${location.origin}/?mesa=${codigo}`;
+  return `Bora jogar Cromo & Alma? Entra aqui: ${linkDaMesa(codigo)}`;
 }
 
 /** Copia texto; se o navegador não deixar, usa o jeito antigo com um campo escondido. */
