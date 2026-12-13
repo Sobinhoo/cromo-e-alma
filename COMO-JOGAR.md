@@ -9,13 +9,13 @@ A mesa roda no PC do mestre. Os amigos entram pelo **Radmin VPN**, que é gráti
 **Mestre:**
 
 1. Baixe e instale o Radmin VPN em `radmin-vpn.com`.
-2. Abra o programa e clique em **Rede → Criar rede**. Dê um nome (por exemplo `cromo-e-alma`) e uma senha.
+2. Abra o programa e clique em **Rede → Criar rede** (em inglês, *Create Network*). Dê um nome (por exemplo `cromo-e-alma`) e uma senha.
 3. Mande o nome e a senha da rede para os amigos.
 
 **Cada amigo:**
 
 1. Instala o Radmin VPN.
-2. Clica em **Rede → Entrar numa rede existente** e digita o nome e a senha que o mestre mandou.
+2. Clica em **Rede → Entrar na rede** (em inglês, *Join Network*) e digita o nome e a senha que o mestre mandou.
 
 Pronto: todos aparecem na lista do Radmin. Cada PC ganha um endereço que começa com `26.`.
 
